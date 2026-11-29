@@ -220,22 +220,28 @@ def past_close(t, bars):
 #   lock50 (user, 2026-11-29: "TP1 is the most important, big stake at TP1"): oil books 50% at TP1, 25% at TP2,
 #     25% at TP3, stop to TP1 after TP2. Same 125 oil trades: +24.0R vs lock +26.4R, higher win rate, equal on
 #     choppy days (+26.6R vs +28.1R). Gold stays "hold": 50/25/25 cut gold to +4R from +30R.
+#   lock25 (user, same day: "TP1 is a normal target, not half; TP2 half of what is left"; then "do what is best"):
+#     25% at TP1, half of the rest (37.5%) at TP2, the last 37.5% at TP3, stop to TP1 after TP2. Best of 25/33/50
+#     at TP1: +27.6R vs thirds +26.4R vs 50% +24.0R (125 oil trades, 60 d); 4 weeks real-time +2.4R / +2.0R / +1.2R.
 # Market Makers relays keep their own rule (stop to entry after TP1), which their backtest used.
-MANAGE = {"GC=F": "hold", "CL=F": "lock50"}
+MANAGE = {"GC=F": "hold", "CL=F": "lock25"}
+
+
+PARTS = {"lock25": (0.25, 0.375, 0.375), "lock50": (0.5, 0.25, 0.25)}
 
 
 def manage(t):
     # A call keeps the rule it was POSTED with (t["manage"], set in add()). On 2026-11-27 the gold rule changed from
     # stop-to-entry to hold while BUY 3635.3 was open: the channel had said "stop moved to entry: no loss now", then got
     # TP1 a second time and "SL -80 pips" (user: "why did you write stop loss after congrats, are you stupid?").
-    if t.get("manage") in ("hold", "lock", "lock50", "be"):
+    if t.get("manage") in ("hold", "lock", "lock25", "lock50", "be"):
         return t["manage"]
     return "be" if t.get("kind") == "relay" else MANAGE.get(t.get("sym"), "be")
 
 
 def live_stop(t):
     m, n = manage(t), t.get("passed", 0)
-    if m in ("lock", "lock50"):
+    if m in ("lock", "lock25", "lock50"):
         return t["t1"] if n >= 2 else t["stop"]
     if m == "be":
         return t["entry"] if n >= 1 else t["stop"]
@@ -308,8 +314,8 @@ def realized_r(t, to):
     n = min(t.get("passed", 0), 3)
     if not n:
         return r_of(t, to)
-    if manage(t) == "lock50":  # half at TP1, a quarter at TP2 and at TP3
-        w = (0.5, 0.25, 0.25)
+    if manage(t) in PARTS:  # the share booked at TP1 / TP2 / TP3
+        w = PARTS[manage(t)]
         return sum(w[i] * r_of(t, t[f"t{i + 1}"]) for i in range(n)) + sum(w[n:]) * r_of(t, to)
     return (sum(r_of(t, t[f"t{i}"]) for i in range(1, n + 1)) + (3 - n) * r_of(t, to)) / 3
 
@@ -559,7 +565,7 @@ def short(t, before):
         m = manage(t)
         # "Congrats" only once the call can no longer lose (user, 2026-11-27): the last target, a stop already at the
         # entry, or profit locked at TP1. A target passed while the full stop is still live gets a plain note.
-        safe = i == 3 or m == "be" or (m in ("lock", "lock50") and i == 2)
+        safe = i == 3 or m == "be" or (m in ("lock", "lock25", "lock50") and i == 2)
         line = f"TP{SUP[i]} {f(p)}{'🔥💥❤️' if safe else ' ✅'} {move(t, 'en', p).split(' (')[0]}\n"
         if i == 3:
             line += "🏆🥳 مبروك Congrats! الأهداف الثلاثة تحققت · all 3 targets hit, صفقة ناجحة"
@@ -570,11 +576,13 @@ def short(t, before):
             elif m == "hold":
                 line += (f"\n🎯 الصفقة مفتوحة حتى TP³، الوقف كما هو {f(t['stop'])} وقد يُضرب · "
                          f"still open, holding for TP³, stop unchanged: it can still stop out")
+            elif m == "lock25" and i == 1:
+                line += f"\n💰 أُغلق ربع الصفقة عند TP¹، الباقي مفتوح والوقف {f(t['stop'])} · a quarter closed at TP¹, rest open, stop {f(t['stop'])}"
             elif m == "lock50" and i == 1:
                 line += f"\n💰 أُغلق نصف الصفقة عند TP¹، الباقي مفتوح والوقف {f(t['stop'])} · half closed at TP¹, rest open, stop {f(t['stop'])}"
             elif m == "lock" and i == 1:
                 line += f"\n🎯 الصفقة مفتوحة، الوقف كما هو {f(t['stop'])} حتى TP² · still open, stop unchanged until TP²"
-            elif i == 2 and m in ("lock", "lock50"):
+            elif i == 2 and m in ("lock", "lock25", "lock50"):
                 line += f"\n🔒 الوقف إلى TP¹ {f(t['t1'])} · stop moved to TP¹: profit locked"
         out.append(line)
     if t["status"] == "win" and t.get("locked"):
