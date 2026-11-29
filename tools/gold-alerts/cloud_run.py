@@ -5,6 +5,7 @@ bot runs around the clock. GitHub's "every 5 min" cron only fires about once an 
 and the next plan were missed), so the cron is only the backup that restarts the chain.
   - every 5 min:   @@ (recom_now.py send: gold + oil calls) and the 5-min candle engine (live_recom.py run),
                    and chart_read.py (the 30-min candle & level read, posted once per closed 30-min candle)
+                   and reader.py run (7-check reader, owner-only paper test, 2026-11-30..12-25)
   - every minute:  recom_track.watch(): fills, TP / SL replies, price replies, and market_events (the closes,
                    the close summary and the next session plan)
 State (open calls, message ids, history) lives in ../../state/*.json, copied into cache/ before each step
@@ -27,7 +28,7 @@ FILES = ("recom_open.json", "recom_history.json", "live_recom.json", "forward.js
          "channels/trial_mmsignalsfx.json", "channels/trial_xauusd_signals.json", "channels/table.json",
          "channels/trial_mahmoudgoldfx.json", "patch_said.json",
          "nyopen_paper.json", "paper_rules.json",
-         "chart_read.json", "level_odds_table.json")  # 30-min chart read to java_recomm (2026-11-29)  # NY-open rule paper test, owner only (2026-11-27)  # the priority channel (2026-11-26)
+         "chart_read.json", "level_odds_table.json", "reader_paper.json")  # 30-min chart read to java_recomm (2026-11-29)  # NY-open rule paper test, owner only (2026-11-27)  # the priority channel (2026-11-26)
 # The phone's /kill creates this file; it lives in state/ so it survives between runs (a /kill sent while the Mac is off still holds).
 SAFE = os.path.join(ROOT, "tools", "trading-safety")
 KILL = "KILL_SWITCH"
@@ -96,6 +97,7 @@ def main():
             step("nyopen_paper.py", "run")
             step("paper_rules.py", "run")  # VWAP (oil) + VALUE (gold, oil) paper test, owner only
             step("chart_read.py", "send")  # 30-min candle & level read to java_recomm, once per closed candle
+            step("reader.py", "run")  # 7-check reader: owner-only paper test to 12-25
             push()
         n += 1
         time.sleep(max(0, 60 - (time.time() - t0) % 60))
