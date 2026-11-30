@@ -142,10 +142,31 @@
    "t1": 3633.0,
    "id": 2461,
    "ts": 1796061617.0,
-   "status": "new",
-   "relayed": true
+   "status": "win",
+   "relayed": true,
+   "passed": 1,
+   "r": 1.0,
+   "pips": 100
+  },
+  {
+   "side": "sell",
+   "entry": 3640.0,
+   "stop": 3650.0,
+   "order": "now",
+   "tps": [
+    3633.0
+   ],
+   "auto_sl": true,
+   "t1": 3633.0,
+   "id": 2479,
+   "ts": 1796063584.0,
+   "status": "win",
+   "relayed": true,
+   "passed": 1,
+   "r": 0.7,
+   "pips": 70
   }
  ],
- "last_id": 2466,
+ "last_id": 2489,
  "verdict": null
 }
