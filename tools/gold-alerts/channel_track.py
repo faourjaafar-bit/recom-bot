@@ -24,7 +24,8 @@ NAME, GOAL, GATE = "mmsignalsfx", 30, 0.05
 # the others are scored only (user, 2026-11-25: "add to trial" for XAUUSD_Signals, backtest +0.08R over 39 calls)
 # Mahmoud Gold FX is the PRIORITY channel (user, 2026-11-26: "close follow up on him ... keep it priority"): checked first,
 # scored only (nothing of his goes to java_recomm), every call and result goes to the owner's bot chat.
-TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "XAUUSD_Signals": "XAUUSD_Signals"}
+TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "XAUUSD_Signals": "XAUUSD_Signals",
+          "Gold_Vip_Signanlas": "Gold VIP Signals"}
 
 
 def trial_file(name):
@@ -33,7 +34,9 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # sources relayed to java_recomm -> (checks needed, second opinion required, key tag, management rule)
 # Mahmoud Gold FX (user, 2026-11-30: "mahmoud recom should be taken in @@ from now on"; earlier "when it hits 2/7 go
 # and dont ask me"): 2/7, no second opinion, managed with the claim rule (take profit at each TP, stop to entry at TP1).
-RELAY = {"mmsignalsfx": (NEED, True, "GOLDMM", None), "MahmoudGoldFX": (2, False, "GOLDMAH", "claim")}
+# Gold VIP Signals (user, 2026-11-30: "4/7 is accepted always", then "yes, post them"): 4/7, no second opinion, claim rule.
+RELAY = {"mmsignalsfx": (NEED, True, "GOLDMM", None), "MahmoudGoldFX": (2, False, "GOLDMAH", "claim"),
+         "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 
