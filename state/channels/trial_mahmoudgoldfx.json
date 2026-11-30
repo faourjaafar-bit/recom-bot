@@ -104,8 +104,11 @@
    "t3": 3630.0,
    "id": 2394,
    "ts": 1796048828.0,
-   "status": "new",
-   "relayed": false
+   "status": "win",
+   "relayed": false,
+   "passed": 3,
+   "r": 1.17,
+   "pips": 210
   }
  ],
  "last_id": 2413,
