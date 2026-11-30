@@ -1,6 +1,8 @@
 """Chart read every 30 minutes for t.me/java_recomm (user, 2026-11-29: "@@ must also be based on your analysis every
 30 min for candles and charts and what you learned in reading candles and graphs, regardless of agents or recoms, ...
 transfer it to java_recomm in simple details").
+MOVED 2026-11-30 (user: "i didnt like reading charts on java recom change chanel to java trading only"): posts to
+t.me/java_trading only.
 
 For gold and oil, on each closed 30-minute candle (TradingView spot, real time):
   candle  what the last 30-min candle did: strong close up/down, hesitant (small body), rejection wick
@@ -14,7 +16,7 @@ are run more often than oil's; wait for the candle CLOSE, never a wick.
 It is a READING, not a call: it never opens a trade (only the tested bots do, hunter_only) and says so.
 
   python3 chart_read.py test    # print it, send nothing
-  python3 chart_read.py send    # post once per 30-min candle while the market is open (cloud_run, every minute)
+  python3 chart_read.py send    # post to java_trading once per 30-min candle while the market is open (cloud_run, every minute)
 """
 import json
 import os
@@ -32,6 +34,7 @@ SENT = os.path.join(HERE, "cache", "chart_read.json")
 ODDS = os.path.join(HERE, "cache", "level_odds_table.json")
 MKTS = (("gold", "🥇 الذهب GOLD", "OANDA:XAUUSD", 1), ("oil", "🛢 النفط OIL", "FX:USOIL", 2))
 IST = timezone(timedelta(hours=3))
+TRADING = "@java_trading"  # public channel username: works in the cloud without another secret
 
 
 def odds(sym, hb):
@@ -145,7 +148,7 @@ def main():
         return
     if str(slot) in sent or time.time() - (slot + 1800) > 20 * 60:  # already posted, or too late to be useful
         return
-    recom_track.post(ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID"), text)  # java_recomm ONLY (user rule)
+    recom_track.post(TRADING, text)  # t.me/java_trading ONLY, never java_recomm (user, 2026-11-30)
     sent[str(slot)] = int(time.time())
     sent = {k: v for k, v in sent.items() if time.time() - int(k) < 3 * 86400}
     json.dump(sent, open(SENT, "w"))
