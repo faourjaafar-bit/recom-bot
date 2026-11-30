@@ -185,8 +185,8 @@ def simulate(c, bars):
     after = [b for b in bars if b["ts"] >= c["ts"]]
     if not after or after[0]["ts"] - c["ts"] > 3 * 3600:
         return {"status": "no data"}
-    fill = None
-    for b in after:
+    fill = after[0]["ts"] if c.get("order") == "now" else None  # "buy/sell NOW" fills at once (his broker price
+    for b in after if fill is None else []:                       # can sit a few dollars off spot), 2026-11-30
         if b["ts"] - c["ts"] > 24 * 3600:
             break
         if b["l"] <= c["entry"] <= b["h"]:
