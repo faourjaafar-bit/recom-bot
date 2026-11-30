@@ -93,7 +93,9 @@ def main():
     while time.time() - t0 < RUN_SECONDS:
         if n % 5 == 0:
             step("recom_now.py", "send")
+            push()  # a new call reaches the Mac's demo robot at once, not after the slower steps below (2026-11-30)
             step("live_recom.py", "run")
+            push()
             step("nyopen_paper.py", "run")
             step("paper_rules.py", "run")  # VWAP (oil) + VALUE (gold, oil) paper test, owner only
             step("chart_read.py", "send")  # 30-min candle & level read to java_recomm, once per closed candle
