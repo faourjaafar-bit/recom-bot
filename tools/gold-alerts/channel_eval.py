@@ -48,9 +48,14 @@ def num(s):
 def parse(name, text):
     """A gold call {side, entry, stop, t1, t2, t3} or None."""
     s = text.replace("​", "")
-    if not re.search(r"\b(gold|xau)", s, re.I):
+    ar = name == "MahmoudGoldFX" and re.search("(بيع|شراء)", s) and not re.search(r"\b(buy|sell)\b", s, re.I)
+    if not ar and not re.search(r"\b(gold|xau)", s, re.I):
         return None
     side = "buy" if re.search(r"\bbuy\b", s, re.I) else "sell" if re.search(r"\bsell\b", s, re.I) else None
+    if ar:
+        if "بيع" in s and "شراء" in s:
+            return None  # both sides named: not a single call
+        side = "sell" if "بيع" in s else "buy"
     if not side or (re.search(r"\bbuy\b", s, re.I) and re.search(r"\bsell\b", s, re.I) and name != "mmsignalsfx"):
         return None
     c = {"side": side}
@@ -88,6 +93,31 @@ def parse(name, text):
         if not (m and sl and tps) or re.search(r"\b(booked|running|update|hit)\b", s, re.I):
             return None
         c.update(side=m.group(1).lower(), entry=num(m.group(2)), stop=num(sl.group(1)), **{f"t{i + 1}": v for i, v in enumerate(tps[:3])})
+    elif ar:
+        # Arabic call (user, 2026-11-30, missed: "بيع الدهب الان / بيع 3653 / هدف 3544"): side + price, targets "هدف",
+        # stop "ستوب/وقف" if given. No stop -> his usual $10 (flagged auto_sl). A target ~$100 off is his typo
+        # (3544 for 3644 at 3653) and is moved by 100.
+        side = "sell" if "بيع" in s else "buy"
+        d = 1 if side == "buy" else -1
+        e = re.search(r"(?:بيع|شراء)\D{0,20}" + NUM, s)
+        if not e:
+            return None
+        entry = num(e.group(1))
+        sl = re.search(r"(?:ستوب|وقف|الوقف|sl)\D{0,10}" + NUM, s, re.I)
+        stop = num(sl.group(1)) if sl else entry - d * 10.0
+        tps = []
+        for x in re.findall(r"(?:هدف|الهدف|tp)\D{0,10}" + NUM, s, re.I):
+            v = num(x)
+            if abs(v - entry) > 40:  # one digit off (3544 for 3644): take the +-100 that lands on the profit side
+                v = next((w for w in (v + 100, v - 100) if 0 < d * (w - entry) < 40), None)
+            if v is None:
+                continue
+            tps.append(v)
+        if not tps:
+            tps = [entry + d * 10.0]
+        pick = tps if len(tps) <= 3 else [tps[0], tps[len(tps) // 2], tps[-1]]
+        c.update(side=side, entry=entry, stop=stop, order="now", tps=tps, auto_sl=not sl,
+                 **{f"t{i + 1}": v for i, v in enumerate(pick)})
     elif name == "MahmoudGoldFX":  # "GOLD BUY LIMIT / Buy 3563 / Tp 3568 (x5) / Sl 3550" (also on one line, also "NOW")
         m = re.search(r"GOLD\s+(BUY|SELL)(?:\s+(LIMIT|STOP|NOW))?[^0-9]{0,30}" + NUM, s, re.I)
         sl = re.search(r"\bSL\W*" + NUM, s, re.I)
