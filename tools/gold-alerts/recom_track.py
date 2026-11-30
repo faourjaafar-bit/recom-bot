@@ -132,7 +132,7 @@ def add(sig):
                       "hold": sig.get("hold"), "kind": sig.get("kind", "tested"), "size": sig.get("size", 1.0),
                       "msg": sig.get("msg"), "win_at": sig.get("win_at") or sig["plan"].get("win_at", 3),
                       "close_by": sig["plan"].get("close_by")}  # Telegram id of the card: results are sent as replies to it
-    op[sig["key"]]["manage"] = manage(op[sig["key"]])  # fixed for the life of the call
+    op[sig["key"]]["manage"] = sig.get("manage") or manage(op[sig["key"]])  # fixed for the life of the call
     json.dump(op, open(OPEN, "w"), indent=1)
 
 

@@ -30,6 +30,10 @@ TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "X
 def trial_file(name):
     return os.path.join(HERE, "cache", "channels", f"trial_{name.lower()}.json")
 NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-24)
+# sources relayed to java_recomm -> (checks needed, second opinion required, key tag, management rule)
+# Mahmoud Gold FX (user, 2026-11-30: "mahmoud recom should be taken in @@ from now on"; earlier "when it hits 2/7 go
+# and dont ask me"): 2/7, no second opinion, managed with the claim rule (take profit at each TP, stop to entry at TP1).
+RELAY = {"mmsignalsfx": (NEED, True, "GOLDMM", None), "MahmoudGoldFX": (2, False, "GOLDMAH", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 
@@ -50,7 +54,7 @@ def spot_bars():
     return tvbars.bars("OANDA:XAUUSD", "1", 1500, timeout=40)
 
 
-def relay(c):
+def relay(c, name=NAME):
     """FILTER then post to java_recomm (user, 2026-11-24: "filter recommendations then drive them into our
     channel"). A Market Makers call is posted when at least NEED (4) of these 7 pass (user: "3 out of 7", then "let it be 4");
     the owner gets the score and each check either way:
@@ -67,11 +71,13 @@ def relay(c):
     import recom
     import recom_now
     from datetime import datetime, timezone
+    need, second, tag, rule = RELAY[name]
+    label = TRIALS[name]
     sym, side, d = "GC=F", c["side"], (1 if c["side"] == "buy" else -1)
     risk = abs(c["entry"] - c["stop"])
     # each check: (passed, label). The user's rule (2026-11-24): NEED (4) of the 7 are enough to post. Only a call that can
     # no longer be traded (no live price, price already beyond the stop or already at TP1) is never posted.
-    tab = recom_track.load(os.path.join(HERE, "cache", "channels", "table.json"), {}).get(NAME, {})
+    tab = recom_track.load(os.path.join(HERE, "cache", "channels", "table.json"), {}).get(name, {})
     spot = (live.quote("OANDA:XAUUSD") or {}).get("close")
     hard = []
     if not spot:
@@ -105,45 +111,46 @@ def relay(c):
     # "other recom scouts for the same idea, recom just on market makers case"). The 7 checks never ask whether the
     # direction is right: both losing SELLs had the scout + flows leaning UP and still passed 4/7.
     sc = dk["votes"].get("scout", 0) * d
-    if sc < 0:
+    if second and sc < 0:
         hard.append(f"the scout's trend is against the {side}")
-    who = confirm(side, c["ts"])
+    who = confirm(side, c["ts"], skip=name)
     if dk["votes"].get("hunter", 0) * d > 0:
         who.append("our tested gold bot")
-    if not who:
+    if second and not who:
         hard.append("no second source on the same side (other channels, our tested bot)")
     else:
         lines += "\n✅ same idea from: " + ", ".join(who)
-    if hard or score < NEED:
-        notify(f"📡 Market Makers {side.upper()} @{c['entry']:.1f} NOT posted: {score}/7"
-               + (" · cannot be traded: " + ", ".join(hard) if hard else f" (needs {NEED})") + "\n" + lines)
+    if hard or score < need:
+        notify(f"📡 {label} {side.upper()} @{c['entry']:.1f} NOT posted: {score}/7"
+               + (" · cannot be traded: " + ", ".join(hard) if hard else f" (needs {need})") + "\n" + lines)
         return None
     t2 = c.get("t2") or c["t1"] + d * risk
     plan = {"side": side, "entry": round(c["entry"], 2), "stop": c["stop"], "t1": c["t1"], "t2": t2,
             "t3": c.get("t3") or t2 + d * risk, "win_at": 3,
             "close_by": min(time.time() + 8 * 3600, recom_track.market_close(sym, time.time()))}
     h1 = list(zp_bars(sym))
-    key = f"GOLDMM|{plan['entry']}|{datetime.now(timezone.utc):%m%d%H%M}"
-    path = os.path.join(recom.OUT, "GOLDMM.png")
+    key = f"{tag}|{plan['entry']}|{datetime.now(timezone.utc):%m%d%H%M}"
+    path = os.path.join(recom.OUT, f"{tag}.png")
     recom.chart(h1, plan, "GOLD (XAUUSD) · 1-hour", path, 40)
-    text = recom_track.card_text(plan, "XAUUSD", True, "🥇", claim=False) + f"\n📡 المصدر Source: Market Makers · ✅ JAVA filter {score}/7"
+    text = recom_track.card_text(plan, "XAUUSD", True, "🥇", claim=rule == "claim") + f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7"
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     ok = recom_now.send_card(chan, path, text)
     if ok:
         inside = abs(spot - c["entry"]) <= 0.15 * risk  # at the entry now: open; otherwise a pending order there
         recom_track.add({"key": key, "plan": plan, "market": inside, "hold": 8 * 3600, "kind": "relay", "msg": ok,
-                         "win_at": 3, "ysym": sym, "valid_ts": time.time() + 4 * 3600, "size": dk.get("size", 1.0)})
+                         "win_at": 3, "ysym": sym, "valid_ts": time.time() + 4 * 3600, "size": dk.get("size", 1.0),
+                         "manage": rule})
         desk.log_call(key, dict(dk, side=side))
-        notify(f"📡 Market Makers {side.upper()} @{plan['entry']} POSTED: {score}/7\n" + lines)
+        notify(f"📡 {label} {side.upper()} @{plan['entry']} POSTED to java_recomm: {score}/7\n" + lines)
         ga.log(f"relay posted {key} ok={ok}")
     return ok
 
 
-def confirm(side, ts, hours=3):
+def confirm(side, ts, hours=3, skip=NAME):
     """Names of the OTHER tracked channels that posted a gold call on the same side within `hours` of ts."""
     out = []
     for name, label in TRIALS.items():
-        if name == NAME:
+        if name == skip:
             continue
         calls = recom_track.load(trial_file(name), {}).get("calls", [])
         if any(x.get("side") == side and abs(x.get("ts", 0) - ts) <= hours * 3600 for x in calls):
@@ -200,10 +207,10 @@ def check(name=NAME):
             st["calls"].append(c)
             tps = " / ".join(f"{c[k]:.1f}" for k in ("t1", "t2", "t3") if c.get(k))
             notify(f"📡 {label} #{len(st['calls'])}: {c['side'].upper()} gold @{c['entry']:.1f} "
-                   f"SL {c['stop']:.1f} TP {tps}: " + ("checking it through the JAVA filter" if name == NAME else "trial only, not posted"))
-            if name == NAME:
+                   f"SL {c['stop']:.1f} TP {tps}: " + ("checking it through the JAVA filter" if name in RELAY else "trial only, not posted"))
+            if name in RELAY and c.get("order") != "stop":  # breakout orders are not relayed
                 try:  # the user wants the filtered calls in java_recomm now (2026-11-24); the trial score keeps running
-                    c["relayed"] = bool(relay(c))
+                    c["relayed"] = bool(relay(c, name))
                 except Exception as e:
                     ga.log(f"relay failed: {e}")
     live_calls = [c for c in st["calls"] if c["status"] not in FINAL
