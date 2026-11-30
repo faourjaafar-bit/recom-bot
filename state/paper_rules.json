@@ -1,6 +1,19 @@
 {
  "open": {
-  "VWAP|OIL": {
+  "SHIFT|GOLD": {
+   "rule": "SHIFT",
+   "sym": "GOLD",
+   "ts": 1796051700,
+   "sess": 739950,
+   "side": 1,
+   "entry": 3669.2,
+   "stop": 3647.6698011952662,
+   "target": 3712.260397609467,
+   "risk": 21.530198804733573
+  }
+ },
+ "done": [
+  {
    "rule": "VWAP",
    "sym": "OIL",
    "ts": 1796049900,
@@ -9,12 +22,16 @@
    "entry": 83.89,
    "stop": null,
    "target": null,
-   "risk": 0.24896239239119827
+   "risk": 0.24896239239119827,
+   "exit": 84.18,
+   "why": "EMA20 close",
+   "r": -1.29,
+   "exit_ts": 1796052000
   }
- },
- "done": [],
+ ],
  "seen": [
-  "VWAP|OIL|1796049900"
+  "VWAP|OIL|1796049900",
+  "SHIFT|GOLD|1796051700"
  ],
  "ended": false
 }
