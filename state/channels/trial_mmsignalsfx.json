@@ -67,8 +67,19 @@
    "ts": 1796022887.0,
    "status": "new",
    "relayed": false
+  },
+  {
+   "side": "buy",
+   "entry": 3656.5,
+   "stop": 3649.0,
+   "t1": 3663.0,
+   "t2": 3679.0,
+   "id": 33277,
+   "ts": 1796025827.0,
+   "status": "new",
+   "relayed": false
   }
  ],
- "last_id": 33276,
+ "last_id": 33277,
  "verdict": null
 }
