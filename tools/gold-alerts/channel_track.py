@@ -126,7 +126,7 @@ def relay(c):
     key = f"GOLDMM|{plan['entry']}|{datetime.now(timezone.utc):%m%d%H%M}"
     path = os.path.join(recom.OUT, "GOLDMM.png")
     recom.chart(h1, plan, "GOLD (XAUUSD) · 1-hour", path, 40)
-    text = recom_track.card_text(plan, "XAUUSD", True, "🥇") + f"\n📡 المصدر Source: Market Makers · ✅ JAVA filter {score}/7"
+    text = recom_track.card_text(plan, "XAUUSD", True, "🥇", claim=False) + f"\n📡 المصدر Source: Market Makers · ✅ JAVA filter {score}/7"
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     ok = recom_now.send_card(chan, path, text)
     if ok:

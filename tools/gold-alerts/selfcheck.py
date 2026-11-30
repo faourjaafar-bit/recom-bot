@@ -29,7 +29,7 @@ def check():
 
     # 1. follow every call to TP3 (user, 2026-11-24); 2026-11-27 rebuild: gold HOLDS to TP3 with the stop unchanged,
     # oil moves the stop to TP1 after TP2; Market Makers relays keep stop-to-entry after TP1
-    t = trade()
+    t = dict(trade(), manage="hold")
     rt.step(t, bars([3615, 3611.5]))
     ok(t["status"] == "open" and t["passed"] == 1, "1: call closed at TP1 (must follow to TP3)")
     msgs = rt.short(t, ("open", 0))
@@ -37,13 +37,26 @@ def check():
     rt.step(t, bars([3615, 3611.5, 3607.5, 3603.5]))
     ok(t["status"] == "win" and t["passed"] == 3, "1: TP3 not reached / not reported")
     ok(abs(rt.realized_r(t, t["exit"]) - 1.0) < 0.01, "1: gold held to TP3 must book the full tested R (+1R here)")
-    t = trade()
+    t = dict(trade(), manage="hold")
     rt.step(t, bars([3615, 3611.5, 3616]))
     ok(t["status"] == "open", "1: gold must NOT exit at entry after TP1 (hold to TP3, stop unchanged)")
-    ok(not any("Congrats" in m or "مبروك" in m for m in rt.short(dict(trade(), passed=1), ("open", 0))),
+    ok(not any("Congrats" in m or "مبروك" in m for m in rt.short(dict(trade(), manage="hold", passed=1), ("open", 0))),
        "16: no Congrats at TP1 while the full stop is still live (hold): a stop-loss message can follow it")
-    ok(any("Congrats" in m for m in rt.short(dict(trade(), passed=3, status="win", exit=3603.6), ("open", 2))),
+    ok(any("Congrats" in m for m in rt.short(dict(trade(), manage="hold", passed=3, status="win", exit=3603.6), ("open", 2))),
        "16: the last target must still say Congrats")
+    # 17. claim (user, 2026-11-30): take profit at every target, never end as a loss after TP1
+    t = trade()
+    ok(rt.manage(t) == "claim", "17: new gold calls must use the claim rule")
+    rt.step(t, bars([3615, 3611.5]))
+    ok(t["status"] == "open" and rt.live_stop(t) == t["entry"], "17: after TP1 the stop must be at the entry")
+    ok(any("take profit" in m and "stop moved to entry" in m for m in rt.short(t, ("open", 0))),
+       "17: the TP1 reply must say take profit and stop to entry")
+    rt.step(t, bars([3615, 3611.5, 3617]))
+    ok(t["status"] == "win" and abs(rt.realized_r(t, t["exit"]) - 0.25 / 3) < 0.01, "17: TP1 then back must stay a win")
+    t = trade()
+    rt.step(t, bars([3615, 3607.5]))
+    ok(t["passed"] == 2 and rt.live_stop(t) == t["t1"], "17: after TP2 the stop must be at TP1")
+    ok("close the rest" in rt.card_text(dict(t), "XAUUSD", True), "17: the card must carry the claim steps")
     t = dict(trade(), manage="be")  # posted under stop-to-entry: a later rule change must not touch it
     rt.step(t, bars([3615, 3611.5, 3616]))
     ok(t["status"] == "win" and t.get("be"), "16: an open call must keep the rule it was posted with")

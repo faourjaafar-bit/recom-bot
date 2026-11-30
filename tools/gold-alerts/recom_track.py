@@ -224,23 +224,28 @@ def past_close(t, bars):
 #     25% at TP1, half of the rest (37.5%) at TP2, the last 37.5% at TP3, stop to TP1 after TP2. Best of 25/33/50
 #     at TP1: +27.6R vs thirds +26.4R vs 50% +24.0R (125 oil trades, 60 d); 4 weeks real-time +2.4R / +2.0R / +1.2R.
 # Market Makers relays keep their own rule (stop to entry after TP1), which their backtest used.
-MANAGE = {"GC=F": "hold", "CL=F": "lock25"}
+# claim (user, 2026-11-30: "the channel should claim money to win at least 2-3 targets and close the deal before losing,
+# add this to @@ duties"): gold AND oil book 25% at TP1 (stop to entry), 37.5% at TP2 (stop to TP1), 37.5% at TP3.
+# A call that reached TP1 can no longer end as a loss. Told the user: stop-to-entry tested LOWER in total R (11-28).
+MANAGE = {"GC=F": "claim", "CL=F": "claim"}
 
 
-PARTS = {"lock25": (0.25, 0.375, 0.375), "lock50": (0.5, 0.25, 0.25)}
+PARTS = {"claim": (0.25, 0.375, 0.375), "lock25": (0.25, 0.375, 0.375), "lock50": (0.5, 0.25, 0.25)}
 
 
 def manage(t):
     # A call keeps the rule it was POSTED with (t["manage"], set in add()). On 2026-11-27 the gold rule changed from
     # stop-to-entry to hold while BUY 3635.3 was open: the channel had said "stop moved to entry: no loss now", then got
     # TP1 a second time and "SL -80 pips" (user: "why did you write stop loss after congrats, are you stupid?").
-    if t.get("manage") in ("hold", "lock", "lock25", "lock50", "be"):
+    if t.get("manage") in ("hold", "lock", "lock25", "lock50", "be", "claim"):
         return t["manage"]
     return "be" if t.get("kind") == "relay" else MANAGE.get(t.get("sym"), "be")
 
 
 def live_stop(t):
     m, n = manage(t), t.get("passed", 0)
+    if m == "claim":
+        return t["t1"] if n >= 2 else t["entry"] if n >= 1 else t["stop"]
     if m in ("lock", "lock25", "lock50"):
         return t["t1"] if n >= 2 else t["stop"]
     if m == "be":
@@ -549,7 +554,7 @@ def ist(ts):
     return t.strftime("%H:%M") if today is None or t.date() == today else t.strftime("%a %H:%M")
 
 
-def card_text(plan, sym, gold, icon=None):
+def card_text(plan, sym, gold, icon=None, claim=True):
     """java_recomm card in the user's sample layout:
     🥇BUY 📍XAUUSD @3530.4 / ✔️TP¹ / ✔️TP² / ✔️TP³ / 😮SL. One EXACT entry, no range (user, 2026-11-23)."""
     f = (lambda v: f"{v:.1f}") if gold else (lambda v: f"{v:.2f}")
@@ -557,6 +562,10 @@ def card_text(plan, sym, gold, icon=None):
     head = f"{icon or ('🥇' if gold else '📈')}{'SELL 🔴' if sell else 'BUY 🟢'} 📍{sym} @{f(plan['entry'])}"
     tps = "\n".join(f"✔️TP{SUP[i]} : {f(plan[f't{i}'])}" for i in (1, 2, 3))
     out = f"{head}\n\n{tps}\n\n😮SL : {f(plan['stop'])}"
+    if claim:  # the reader's instructions, same as the tracker's rule
+        out += ("\n\n💰 TP¹: أغلق ربعاً والوقف للدخول · close 25%, stop to entry"
+                "\n💰 TP²: أغلق نصف الباقي والوقف إلى TP¹ · close half the rest, stop to TP¹"
+                "\n💰 TP³: أغلق الباقي · close the rest")
     if plan.get("close_by"):  # when the call closes (user: "@@ provide time when stocks or gold trading closes")
         why = {"market": " (إغلاق السوق / market close)",
                "hours": " (نهاية ساعات التوصيات / end of signal hours)"}.get(plan.get("close_why"), "")
@@ -577,13 +586,19 @@ def short(t, before):
         m = manage(t)
         # "Congrats" only once the call can no longer lose (user, 2026-11-27): the last target, a stop already at the
         # entry, or profit locked at TP1. A target passed while the full stop is still live gets a plain note.
-        safe = i == 3 or m == "be" or (m in ("lock", "lock25", "lock50") and i == 2)
+        safe = i == 3 or m in ("be", "claim") or (m in ("lock", "lock25", "lock50") and i == 2)
         line = f"TP{SUP[i]} {f(p)}{'🔥💥❤️' if safe else ' ✅'} {move(t, 'en', p).split(' (')[0]}\n"
         if i == 3:
             line += "🏆🥳 مبروك Congrats! الأهداف الثلاثة تحققت · all 3 targets hit, صفقة ناجحة"
         else:
             line += ("👏🎉 مبروك Congrats! " if safe else "") + f"➡️ الهدف التالي · next TP{SUP[i + 1]} {f(t[f't{i + 1}'])}"
-            if i == 1 and m == "be":
+            if m == "claim" and i == 1:
+                line += (f"\n💰 خذ الربح: أغلق ربع الصفقة الآن · take profit: close a quarter now"
+                         f"\n🔒 الوقف إلى الدخول {f(t['entry'])} · stop moved to entry: this call can no longer lose")
+            elif m == "claim":
+                line += (f"\n💰 خذ الربح: أغلق نصف الباقي · take profit: close half of what is left"
+                         f"\n🔒 الوقف إلى TP¹ {f(t['t1'])} · stop moved to TP¹: profit locked")
+            elif i == 1 and m == "be":
                 line += f"\n🔒 الوقف إلى الدخول · stop moved to entry {f(t['entry'])}: no loss now"
             elif m == "hold":
                 line += (f"\n🎯 الصفقة مفتوحة حتى TP³، الوقف كما هو {f(t['stop'])} وقد يُضرب · "
@@ -607,7 +622,7 @@ def short(t, before):
         out.append(f"😮SL {f(t['stop'])} {move(t, 'en', t['stop']).split(' (')[0]}\n"
                    "🍀 حظ سيئ Hard luck، نعوّضها بالتوصية التالية")
     elif t["status"] == "timeout":
-        r = r_of(t, t["exit"])
+        r = realized_r(t, t["exit"])
         out.append(f"⌛ {f(t['exit'])} {move(t, 'en', t['exit']).split(' (')[0]}\n"
                    + ("🎉 مبروك Congrats!" if r > 0 else "🍀 حظ سيئ Hard luck، نعوّضها بالتوصية التالية"))
     return out
