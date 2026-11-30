@@ -45,3 +45,4 @@
 {"key": "GOLDNOW|3662.28|11300520", "side": "sell", "votes": {"hunter": -1, "scout": 0.0, "flows": 0.0, "news": 0}, "t": 1796016019.8799288}
 {"key": "OILNOW|84.34|11300711", "side": "buy", "votes": {"hunter": 1, "scout": 1.0, "flows": 0.5, "news": 0}, "t": 1796022662.812145}
 {"key": "GOLDMAH|3635.0|11301751", "side": "sell", "votes": {"hunter": 0, "scout": 0.0, "flows": -0.5, "news": -1}, "t": 1796061091.1288621}
+{"key": "GOLDMAH|3643.0|11301801", "side": "sell", "votes": {"hunter": 0, "scout": 0.0, "flows": -0.5, "news": 0}, "t": 1796061682.6627853}

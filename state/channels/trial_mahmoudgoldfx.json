@@ -129,8 +129,23 @@
    "ts": 1796060979.0,
    "status": "new",
    "relayed": true
+  },
+  {
+   "side": "sell",
+   "entry": 3643.0,
+   "stop": 3653.0,
+   "order": "now",
+   "tps": [
+    3633.0
+   ],
+   "auto_sl": true,
+   "t1": 3633.0,
+   "id": 2461,
+   "ts": 1796061617.0,
+   "status": "new",
+   "relayed": true
   }
  ],
- "last_id": 2460,
+ "last_id": 2461,
  "verdict": null
 }
