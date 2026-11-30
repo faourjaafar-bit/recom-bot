@@ -65,8 +65,11 @@
    "t2": 3681.0,
    "id": 33272,
    "ts": 1796022887.0,
-   "status": "new",
-   "relayed": false
+   "status": "loss",
+   "relayed": false,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -75
   },
   {
    "side": "buy",
@@ -80,6 +83,6 @@
    "relayed": false
   }
  ],
- "last_id": 33277,
+ "last_id": 33278,
  "verdict": null
 }
