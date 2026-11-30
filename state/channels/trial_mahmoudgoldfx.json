@@ -83,9 +83,12 @@
    "t3": 3672.0,
    "id": 2307,
    "ts": 1796032782.0,
-   "status": "new"
+   "status": "loss",
+   "passed": 0,
+   "r": -1.0,
+   "pips": -100
   }
  ],
- "last_id": 2389,
+ "last_id": 2390,
  "verdict": null
 }
