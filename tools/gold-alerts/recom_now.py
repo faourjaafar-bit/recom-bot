@@ -36,6 +36,26 @@ def atr(bars, n=14):
 
 
 SCALP = {"GC=F": 5.0, "CL=F": 0.5}  # 50 pips: gold 1 pip = $0.10, oil $0.01
+# 2026-11-30 (user: "yes, apply both"): after a stop-out, wait COOLDOWN_MIN before the next call on that market, and
+# skip the two worst cells of the re-breed (gold Asia BUY, oil London BUY: -2.1R and -3.0R since 26 Nov).
+COOLDOWN_MIN = 60
+PAUSE_CELLS = {("GC=F", "buy", "asia"), ("CL=F", "buy", "ldn")}
+
+
+def session_of(ts):
+    h = datetime.fromtimestamp(ts, timezone.utc).hour
+    return "asia" if h >= 23 or h < 7 else "ldn" if h < 13 else "ny" if h < 20 else "late"
+
+
+def in_cooldown(sym, now):
+    """True when the last closed call on this market was a stop-out less than COOLDOWN_MIN ago."""
+    hist = recom_track.load(recom_track.HIST, [])
+    done = [t for t in hist if t.get("sym") == sym and t.get("closed")]
+    if not done:
+        return False
+    last = max(done, key=lambda t: t["closed"])
+    return last.get("r", 0) < 0 and now - last["closed"] < COOLDOWN_MIN * 60
+
 PAUSED = {"NVDA"}  # user, 2026-11-27 ("Yes, switch"): 1 win in 3 calls and unreliable open prices
 COMMOD = {"GC=F": ("GOLD", "XAUUSD", "🥇"), "CL=F": ("OIL", "USOIL", "🛢️"), "NVDA": ("NVDA", "NVDA", "🟩🧠🎮")}  # @@ = gold + oil (user, 2026-11-23)
 
@@ -154,8 +174,14 @@ def main():
                 continue
             if sym in busy:
                 repost_gold(op, chan, mode, sym)
+            elif in_cooldown(sym, now):
+                print(sym, f"cooldown: last call was a stop-out under {COOLDOWN_MIN} min ago")
             else:
                 c = gold_call(sym)
+                if c and (sym, c["side"], session_of(now)) in PAUSE_CELLS:
+                    print(sym, c["side"], "paused cell", session_of(now))
+                    ga.log(f"recom_now {sym} {c['side']} skipped: paused cell {session_of(now)}")
+                    c = None
                 if c:
                     calls.append(c)
         except Exception as e:
