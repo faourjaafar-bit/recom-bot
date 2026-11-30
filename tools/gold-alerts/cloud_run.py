@@ -41,11 +41,37 @@ def pull():
         if os.path.exists(os.path.join(STATE, f)):
             os.makedirs(os.path.dirname(os.path.join(CACHE, f)), exist_ok=True)
             shutil.copy(os.path.join(STATE, f), os.path.join(CACHE, f))
+    close_req()
     os.makedirs(SAFE, exist_ok=True)
     if os.path.exists(os.path.join(STATE, KILL)):
         shutil.copy(os.path.join(STATE, KILL), os.path.join(SAFE, KILL))
     elif os.path.exists(os.path.join(SAFE, KILL)):
         os.remove(os.path.join(SAFE, KILL))
+
+
+def close_req():
+    """state/close_req.json = calls the owner closed by hand from the Mac ({"close": {key: r}}, already announced in
+    java_recomm). Drop them from the open calls and book them in the history, once (user, 2026-11-30: "close deals as
+    both were meant on same sell chart, fix it in total winning")."""
+    req = os.path.join(STATE, "close_req.json")
+    if not os.path.exists(req):
+        return
+    try:
+        q = json.load(open(req))
+        op_f, h_f = os.path.join(CACHE, "recom_open.json"), os.path.join(CACHE, "recom_history.json")
+        op = json.load(open(op_f)) if os.path.exists(op_f) else {}
+        h = json.load(open(h_f)) if os.path.exists(h_f) else []
+        for k, r in q.get("close", {}).items():
+            t = op.pop(k, None)
+            if t is not None:
+                h.append({"key": k, "status": "closed", "r": r, "closed": q.get("ts", time.time()), "exit": q.get("px"),
+                          **{x: t.get(x) for x in ("sym", "side", "entry", "stop", "t1", "t2", "t3", "posted")}})
+                print("closed by owner:", k, r)
+        json.dump(op, open(op_f, "w"), indent=1)
+        json.dump(h, open(h_f, "w"), indent=1)
+    except Exception as e:
+        print("close_req failed:", e)
+    os.remove(req)  # git add state stages the removal on the next push
 
 
 def push():
