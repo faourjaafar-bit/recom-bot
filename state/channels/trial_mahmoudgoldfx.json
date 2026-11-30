@@ -127,8 +127,11 @@
    "t3": 3610.0,
    "id": 2457,
    "ts": 1796060979.0,
-   "status": "new",
-   "relayed": true
+   "status": "be",
+   "relayed": true,
+   "passed": 1,
+   "r": 0.17,
+   "pips": 0
   },
   {
    "side": "sell",
