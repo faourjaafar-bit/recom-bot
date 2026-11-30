@@ -11,6 +11,7 @@ and the next plan were missed), so the cron is only the backup that restarts the
 State (open calls, message ids, history) lives in ../../state/*.json, copied into cache/ before each step
 and committed back after, so no call is lost or posted twice between runs.
 """
+import json
 import os
 import shutil
 import subprocess
