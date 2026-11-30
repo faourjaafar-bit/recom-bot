@@ -456,6 +456,18 @@ def follow(save=True):
         return render(blocks, hist, "title")
 
 
+TRADING = "@java_trading"  # public username: works in the cloud without another secret
+
+
+def chan_for(t=None):
+    """Where a message goes (user, 2026-11-30: "dont share on java recom analysis and zone plans or stocks or gold
+    news, keep it on java trading"). java_recomm = live GOLD / OIL trade calls and their results only; the pending
+    next-session plan (kind "plan", with all its follow-ups) and any stock call go to t.me/java_trading."""
+    if t and (t.get("kind") == "plan" or t.get("sym") not in ("GC=F", "CL=F")):
+        return TRADING
+    return ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
+
+
 def post(chan, text, reply=None):
     env = ga.load_env(ga.ENV_PATH)
     f = {"chat_id": chan, "text": text, "disable_web_page_preview": "true"}
@@ -488,7 +500,7 @@ def close_all(note_ar, note_en, syms=None):
             f = (lambda v: f"{v:.1f}") if t["gold"] else (lambda v: f"{v:.2f}")
             mv = move(t, "en", px).split(" (")[0]
             try:
-                post(chan, f"🔒 {f(px)} {note_ar} · {note_en} {mv}\n"
+                post(chan_for(t), f"🔒 {f(px)} {note_ar} · {note_en} {mv}\n"
                      + ("🎉 مبروك Congrats! صفقة رابحة" if r > 0 else "🍀 حظ سيئ Hard luck، نعوّضها بالتوصية التالية"),
                      t.get("msg"))
             except Exception as e:
@@ -609,6 +621,7 @@ def watch(send=True):
         op = load(OPEN, {})
         if not op:
             return []
+        where = {t.get("msg"): chan_for(t) for t in op.values()}  # card id -> its channel (plans, stocks: java_trading)
         hist = load(HIST, [])
         now = datetime.now(timezone.utc).timestamp()
         gold_msgs, stock_msgs = [], []
@@ -687,7 +700,7 @@ def watch(send=True):
         if chan:
             for m, reply in msgs:
                 try:
-                    post(chan, m, reply)  # a reply on the recommendation's own message
+                    post(where.get(reply, chan), m, reply)  # a reply on the recommendation's own message
                 except Exception as e:
                     ga.log(f"recom watch send failed: {e}")
                     return msgs  # state not saved: the same result is retried next minute

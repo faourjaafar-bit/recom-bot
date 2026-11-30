@@ -42,7 +42,7 @@ def send():
     plan, text = build()
     if not plan:
         return print("no plan for the next session")
-    chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
+    chan = recom_track.TRADING  # zone plans go to java_trading, not java_recomm (user, 2026-11-30)
     for k, t in recom_track.load(recom_track.OPEN, {}).items():  # one plan at a time: replace yesterday's
         if t.get("kind") == "plan":
             with recom_track.lock():

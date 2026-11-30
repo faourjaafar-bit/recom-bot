@@ -111,7 +111,7 @@ def build():
 
 def send():
     text = build()
-    chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
+    chan = recom_track.TRADING  # news / analysis go to java_trading, not java_recomm (user, 2026-11-30)
     if len(text) > 4000:
         for part in text.split("\n\n━━━━━━━━━━━━\n\n"):
             recom_track.post(chan, part)

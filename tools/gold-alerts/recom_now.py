@@ -185,7 +185,8 @@ def main():
         news = c["news"]
         text = card(c, news)
         if mode == "send" and chan:
-            ok = send_card(chan, path, text)  # java_recomm only
+            dest = chan if c["key"].startswith(("GOLD", "OIL")) else recom_track.TRADING  # stocks: java_trading
+            ok = send_card(dest, path, text)  # java_recomm = gold / oil calls only
             ga.log(f"recom_now sent {c['key']} ok={ok}")
             if ok:
                 if c.get("desk"):
@@ -229,7 +230,7 @@ def market_shifted(sym, chan):
             return False
         f = (lambda v: f"{v:.1f}") if t["gold"] else (lambda v: f"{v:.2f}")
         try:
-            recom_track.post(chan, f"🔄 تغيّر السوق بالكامل، أُغلقت عند {f(px)} {recom_track.move(t, 'en', px).split(' (')[0]}\n"
+            recom_track.post(recom_track.chan_for(t), f"🔄 تغيّر السوق بالكامل، أُغلقت عند {f(px)} {recom_track.move(t, 'en', px).split(' (')[0]}\n"
                                    f"🔄 Market shifted: closed at {f(px)}. A new call follows.", t.get("msg"))
         except Exception as e:
             ga.log(f"recom_now shift reply failed: {e}")
@@ -276,7 +277,7 @@ def replace_plan(sym, chan):
         for k, t in list(o.items()):
             if t.get("kind") == "plan" and t["sym"] == sym and t["status"] == "pending":
                 try:
-                    recom_track.post(chan, "🔄 أُلغيت الخطة: توصية مباشرة جديدة · plan replaced by a new live call", t.get("msg"))
+                    recom_track.post(recom_track.chan_for(t), "🔄 أُلغيت الخطة: توصية مباشرة جديدة · plan replaced by a new live call", t.get("msg"))
                 except Exception:
                     pass
                 del o[k]
@@ -291,6 +292,9 @@ def live_followup(chan):
     except Exception as e:
         ga.log(f"recom_now follow-up failed: {e}")
         return
+    op = recom_track.load(recom_track.OPEN, {})
+    if op and all(recom_track.chan_for(t) == recom_track.TRADING for t in op.values()):
+        chan = recom_track.TRADING  # only a plan / stock call is open: its follow-up belongs on java_trading
     for m in msgs:
         try:
             recom_track.post(chan, m)
