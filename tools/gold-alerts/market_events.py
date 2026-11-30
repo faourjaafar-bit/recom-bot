@@ -76,7 +76,9 @@ def check(send=True):
             except Exception as e:
                 ga.log(f"close at market close failed: {e}")
         try:
-            recom_track.post(chan, txt)
+            # The open / close NOTES are no longer posted anywhere (user 2026-11-30: "stop sending US market OPEN NVDA,
+            # you did it 5 times"); overlapping cloud runs each sent it. Only the actions below (close calls, summary,
+            # plan, day test) still run.
             sent[k] = now
             if k.startswith("nvda_close"):  # at the US close (00:00 Istanbul): the day's summary + the @@ plan (user, 2026-11-24)
                 try:
