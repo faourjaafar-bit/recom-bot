@@ -221,10 +221,31 @@
    "t3": 3639.0,
    "id": 2607,
    "ts": 1796129110.0,
+   "status": "win",
+   "relayed": true,
+   "passed": 3,
+   "r": 1.36,
+   "pips": 270
+  },
+  {
+   "side": "sell",
+   "entry": 3639.0,
+   "stop": 3649.0,
+   "order": "now",
+   "tps": [
+    3629.0,
+    3619.0,
+    3609.0
+   ],
+   "t1": 3629.0,
+   "t2": 3619.0,
+   "t3": 3609.0,
+   "id": 2644,
+   "ts": 1796135713.0,
    "status": "new",
    "relayed": true
   }
  ],
- "last_id": 2641,
+ "last_id": 2647,
  "verdict": null
 }
