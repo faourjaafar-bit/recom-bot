@@ -93,8 +93,11 @@
    "t2": 3609.5,
    "id": 33296,
    "ts": 1796105573.0,
-   "status": "new",
-   "relayed": false
+   "status": "loss",
+   "relayed": false,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -75
   }
  ],
  "last_id": 33299,
