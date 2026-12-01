@@ -52,3 +52,4 @@
 {"key": "GOLDMM|3641.0|12010816", "side": "buy", "votes": {"hunter": 0, "scout": 0.5, "flows": 0.0, "news": -1}, "t": 1796112983.312882}
 {"key": "GOLDMAH|3649.0|12010908", "side": "buy", "votes": {"hunter": 0, "scout": 1.0, "flows": 0.0, "news": -1}, "t": 1796116129.0244355}
 {"key": "GOLDMAH|3666.0|12011251", "side": "sell", "votes": {"hunter": 0, "scout": 0.5, "flows": 0.0, "news": 0}, "t": 1796129502.9511235}
+{"key": "GOLDVIP|3660.0|12011321", "side": "buy", "votes": {"hunter": 0, "scout": 0.0, "flows": 0.0, "news": -1}, "t": 1796131280.116965}
