@@ -1,27 +1,4 @@
 {
- "GOLDMAH|3641.0|12010813": {
-  "sym": "GC=F",
-  "gold": true,
-  "side": "buy",
-  "entry": 3641.0,
-  "stop": 3631.0,
-  "t1": 3651.0,
-  "t2": 3661.0,
-  "t3": 3671.0,
-  "posted": 1796112801.780222,
-  "valid": 1796127201.7801561,
-  "filled": null,
-  "passed": 0,
-  "status": "pending",
-  "hold": 28800,
-  "kind": "relay",
-  "size": 0.4,
-  "msg": 531,
-  "win_at": 3,
-  "close_by": 1796141600.4307847,
-  "manage": "claim",
-  "done_ts": 1796118720
- },
  "GOLDMM|3641.0|12010816": {
   "sym": "GC=F",
   "gold": true,
@@ -43,6 +20,6 @@
   "win_at": 3,
   "close_by": 1796141781.9622128,
   "manage": "be",
-  "done_ts": 1796118720
+  "done_ts": 1796127180
  }
 }
