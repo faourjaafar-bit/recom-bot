@@ -11,7 +11,7 @@
   "posted": 1796135759.39903,
   "valid": 1796150159.3988745,
   "filled": 1796135759.39903,
-  "passed": 0,
+  "passed": 1,
   "status": "open",
   "hold": 28800,
   "kind": "relay",
@@ -19,6 +19,7 @@
   "msg": 557,
   "win_at": 3,
   "close_by": 1796162400.0,
-  "manage": "claim"
+  "manage": "claim",
+  "done_ts": 1796135700
  }
 }
