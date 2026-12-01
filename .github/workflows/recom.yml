@@ -14,7 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
+      # ref: main = the branch tip when the run STARTS. Without it a run queued behind another one checks out the
+      # commit from when it was queued, restores that old state and re-posts closed calls (2026-12-01: posts 553-556).
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
