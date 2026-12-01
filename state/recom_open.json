@@ -19,7 +19,8 @@
   "msg": 531,
   "win_at": 3,
   "close_by": 1796141600.4307847,
-  "manage": "claim"
+  "manage": "claim",
+  "done_ts": 1796118660
  },
  "GOLDMM|3641.0|12010816": {
   "sym": "GC=F",
@@ -41,7 +42,8 @@
   "msg": 532,
   "win_at": 3,
   "close_by": 1796141781.9622128,
-  "manage": "be"
+  "manage": "be",
+  "done_ts": 1796118660
  },
  "GOLDMAH|3649.0|12010908": {
   "sym": "GC=F",
@@ -54,15 +56,16 @@
   "t3": 3660.0,
   "posted": 1796116129.023881,
   "valid": 1796130529.0237033,
-  "filled": null,
+  "filled": 1796118720,
   "passed": 0,
-  "status": "pending",
+  "status": "open",
   "hold": 28800,
   "kind": "relay",
   "size": 1.0,
   "msg": 533,
   "win_at": 3,
   "close_by": 1796144928.0095115,
-  "manage": "claim"
+  "manage": "claim",
+  "done_ts": 1796118660
  }
 }
