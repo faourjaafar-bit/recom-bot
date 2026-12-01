@@ -1,5 +1,17 @@
 {
- "open": {},
+ "open": {
+  "SHIFT|OIL": {
+   "rule": "SHIFT",
+   "sym": "OIL",
+   "ts": 1796139300,
+   "sess": 739951,
+   "side": 1,
+   "entry": 86.47,
+   "stop": 85.43736674720225,
+   "target": 88.5352665055955,
+   "risk": 1.0326332527977513
+  }
+ },
  "done": [
   {
    "rule": "VWAP",
@@ -66,7 +78,8 @@
   "VWAP|OIL|1796049900",
   "SHIFT|GOLD|1796051700",
   "VWAP|OIL|1796055900",
-  "VALUE|OIL|1796056500"
+  "VALUE|OIL|1796056500",
+  "SHIFT|OIL|1796139300"
  ],
  "ended": false
 }
