@@ -181,8 +181,11 @@
    "t1": 3651.0,
    "id": 2501,
    "ts": 1796112783.0,
-   "status": "new",
-   "relayed": true
+   "status": "win",
+   "relayed": true,
+   "passed": 1,
+   "r": 1.0,
+   "pips": 100
   }
  ],
  "last_id": 2507,
