@@ -247,8 +247,25 @@
    "passed": 1,
    "r": 0.33,
    "pips": 0
+  },
+  {
+   "side": "sell",
+   "entry": 3637.0,
+   "stop": 3647.0,
+   "order": "now",
+   "tps": [
+    3629.0,
+    3619.0
+   ],
+   "auto_sl": true,
+   "t1": 3629.0,
+   "t2": 3619.0,
+   "id": 2658,
+   "ts": 1796137701.0,
+   "status": "new",
+   "relayed": false
   }
  ],
- "last_id": 2657,
+ "last_id": 2660,
  "verdict": null
 }
