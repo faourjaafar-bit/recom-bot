@@ -242,8 +242,11 @@
    "t3": 3609.0,
    "id": 2644,
    "ts": 1796135713.0,
-   "status": "new",
-   "relayed": true
+   "status": "be",
+   "relayed": true,
+   "passed": 1,
+   "r": 0.33,
+   "pips": 0
   }
  ],
  "last_id": 2649,
