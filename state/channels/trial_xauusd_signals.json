@@ -9,8 +9,17 @@
    "id": 4627,
    "ts": 1795627323.0,
    "status": "not filled"
+  },
+  {
+   "side": "buy",
+   "entry": 3618.491,
+   "stop": 3597.812,
+   "t1": 3649.355,
+   "id": 4661,
+   "ts": 1796158496.0,
+   "status": "new"
   }
  ],
- "last_id": 4660,
+ "last_id": 4661,
  "verdict": null
 }
