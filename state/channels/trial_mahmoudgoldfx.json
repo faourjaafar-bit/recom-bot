@@ -199,8 +199,11 @@
    "t1": 3656.0,
    "id": 2525,
    "ts": 1796116039.0,
-   "status": "new",
-   "relayed": true
+   "status": "win",
+   "relayed": true,
+   "passed": 1,
+   "r": 3.5,
+   "pips": 70
   }
  ],
  "last_id": 2535,
