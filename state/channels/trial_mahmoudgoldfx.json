@@ -204,24 +204,6 @@
    "passed": 1,
    "r": 3.5,
    "pips": 70
-  },
-  {
-   "side": "sell",
-   "entry": 3680.0,
-   "stop": 3690.0,
-   "order": "now",
-   "tps": [
-    3670.0
-   ],
-   "auto_sl": true,
-   "t1": 3670.0,
-   "id": 2593,
-   "ts": 1796125136.0,
-   "status": "win",
-   "relayed": false,
-   "passed": 1,
-   "r": 1.0,
-   "pips": 100
   }
  ],
  "last_id": 2606,
