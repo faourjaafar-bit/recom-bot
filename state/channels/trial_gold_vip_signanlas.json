@@ -87,8 +87,11 @@
    "t3": 3652.0,
    "id": 28571,
    "ts": 1796135974.0,
-   "status": "new",
-   "relayed": true
+   "status": "win",
+   "relayed": true,
+   "passed": 3,
+   "r": 1.42,
+   "pips": 260
   }
  ],
  "last_id": 28575,
