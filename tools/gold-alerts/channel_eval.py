@@ -52,6 +52,10 @@ def parse(name, text):
     if not ar and not re.search(r"\b(gold|xau)", s, re.I):
         return None
     side = "buy" if re.search(r"\bbuy\b", s, re.I) else "sell" if re.search(r"\bsell\b", s, re.I) else None
+    # a card posted again WITH a result comment is a brag, not a new call (2026-12-01: his SELL NOW 3666, closed at 12:39,
+    # was reposted at 12:45 "أتفضل" and 12:49 "50 بيب" and our relay posted it late as a new call)
+    if name == "MahmoudGoldFX" and re.search(r"بيب|\bpips?\b|bo{3,}m|(^|\s)تم(\s|$)|ت?فضل|الحمد|مبروك|خروج|✅", s, re.I):
+        return None
     if ar:
         if re.search("احتمال|ممكن|لو ", s):  # "احتمال نبيع الدهب من 3680" = a maybe, not a call (2026-12-01)
             return None

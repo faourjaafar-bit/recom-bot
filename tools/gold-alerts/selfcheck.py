@@ -96,6 +96,8 @@ def check():
     c = ce.parse("MahmoudGoldFX", "GOLD SELL NOW\n📍 Entry: 3666\n🎯 TP1: 3660\n🎯 TP2: 3653\n🛑 Stop Loss: 3679")
     ok(c and c["stop"] == 3679 and c["order"] == "now", "7: Mahmoud 'Stop Loss:' format not parsed")
     ok(ce.parse("MahmoudGoldFX", "احتمال نبيع الدهب من 3680") is None, "7: a 'maybe' note parsed as a call")
+    ok(ce.parse("MahmoudGoldFX", "GOLD SELL NOW 📍 Entry: 3666 🎯 TP1: 3660 🛑 Stop Loss: 3679\n50 بيب 😂") is None,
+       "7: a reposted card with a result comment taken as a new call")
     ok(ct.exit_post("خروج الان انعكاس 20 بيب"), "7: source 'exit now' not detected")
     # 6. arrows
     import gold_alerts as ga
