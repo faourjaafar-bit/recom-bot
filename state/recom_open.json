@@ -19,6 +19,9 @@
   "msg": 569,
   "win_at": 3,
   "close_by": 1796162400.0,
-  "manage": "claim"
+  "manage": "claim",
+  "done_ts": 1796141400,
+  "tick": 1796141482.266317,
+  "tick_r": 0.222500000000025
  }
 }
