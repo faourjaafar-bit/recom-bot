@@ -136,6 +136,8 @@ def relay(c, name=NAME):
     path = os.path.join(recom.OUT, f"{tag}.png")
     recom.chart(h1, plan, "GOLD (XAUUSD) · 1-hour", path, 40)
     text = recom_track.card_text(plan, "XAUUSD", True, "🥇", claim=rule == "claim") + f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7"
+    if c.get("sl_typo"):
+        text += "\n🛡 الوقف مصحَّح (خطأ مطبعي في المصدر) · Stop corrected from the source's typo"
     if c.get("auto_sl"):
         text += "\n🛡 الوقف من JAVA ($10) · Stop set by JAVA ($10), source gave none"
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")

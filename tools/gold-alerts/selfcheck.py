@@ -98,6 +98,10 @@ def check():
     ok(ce.parse("MahmoudGoldFX", "احتمال نبيع الدهب من 3680") is None, "7: a 'maybe' note parsed as a call")
     ok(ce.parse("MahmoudGoldFX", "GOLD SELL NOW 📍 Entry: 3666 🎯 TP1: 3660 🛑 Stop Loss: 3679\n50 بيب 😂") is None,
        "7: a reposted card with a result comment taken as a new call")
+    v = ce.parse("Gold_Vip_Signanlas", "#GOLD\nBUY 3593.3590.00\nTP...3598.00\nTP...3603.00\nSL...3678.00")
+    ok(v and v["stop"] == 3578, "7: Gold VIP stop typo (SL 3678 on a BUY 3591.5) not fixed")
+    ok(ce.parse("Gold_Vip_Signanlas", "#GOLD BUY 3632.3628.00 TP...3636.00 SL...3618.00\n#GOLD Buy\nTP 1 hit ✔️") is None,
+       "7: Gold VIP 'TP 1 hit' repost taken as a new call")
     ok(ct.exit_post("خروج الان انعكاس 20 بيب"), "7: source 'exit now' not detected")
     # 6. arrows
     import gold_alerts as ga

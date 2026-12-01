@@ -136,6 +136,9 @@ def parse(name, text):
         c.update(side=m.group(1).lower(), entry=num(m.group(3)), stop=num(sl.group(1)), order=(m.group(2) or "now").lower(),
                  tps=tps, **{f"t{i + 1}": v for i, v in enumerate(pick)})
     elif name == "Gold_Vip_Signanlas":  # "#GOLD BUY 3637.3634.00 TP...3641.00 (x5) SL...3625.00": zone 3634-3637, now
+        # a repost with progress ("TP 1 hit", "RUNNING ON", "Congratulations", "Market moved") is not a new call
+        if re.search(r"\bhit\b|running|active trade|check (analysis|trade)|congrat|market moved", s, re.I):
+            return None
         m = re.search(r"#?GOLD\W*(BUY|SELL)\s+(\d{4})(?:\.(\d{4}))?(?:\.\d+)?(.*?)SL\.*\s*(\d{4}(?:\.\d+)?)", s, re.S | re.I)
         if not m:
             return None
@@ -146,6 +149,13 @@ def parse(name, text):
         pick = tps if len(tps) <= 3 else [tps[0], tps[len(tps) // 2], tps[-1]]
         c.update(side=m.group(1).lower(), entry=(a_ + b_) / 2, stop=float(m.group(5)), order="now", tps=tps,
                  **{f"t{i + 1}": v for i, v in enumerate(pick)})
+        # one-digit stop typo (2026-12-01 01:30: "BUY 3593.3590 ... SL...3678", meant 3578; missed, it hit all TPs):
+        # a stop on the wrong side that is right after +-100 and within $40 of the entry is fixed and flagged
+        d_ = 1 if c["side"] == "buy" else -1
+        if (c["entry"] - c["stop"]) * d_ <= 0:
+            fixed = c["stop"] - 100 * d_
+            if 0 < (c["entry"] - fixed) * d_ <= 40:
+                c["stop"], c["sl_typo"] = fixed, True
     elif name == "signalsproviderfx":
         if re.search(r"VIP|SALE|win rate", s) and not re.search(r"#freesignal|#gold|#xauusd", s, re.I):
             return None
