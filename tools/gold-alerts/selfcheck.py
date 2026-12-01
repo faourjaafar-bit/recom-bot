@@ -90,6 +90,13 @@ def check():
     s = news_agent.surprises("GC=F")
     ok(s and s[0][0] < 0, "2: a US data beat must count against gold")
     ok(news_agent.release_near(time.time()) is not None, "2: release window not detected")
+    # 7. relayed source calls are followed (2026-12-01: "unfollowing each call")
+    import channel_eval as ce
+    import channel_track as ct
+    c = ce.parse("MahmoudGoldFX", "GOLD SELL NOW\n📍 Entry: 3666\n🎯 TP1: 3660\n🎯 TP2: 3653\n🛑 Stop Loss: 3679")
+    ok(c and c["stop"] == 3679 and c["order"] == "now", "7: Mahmoud 'Stop Loss:' format not parsed")
+    ok(ce.parse("MahmoudGoldFX", "احتمال نبيع الدهب من 3680") is None, "7: a 'maybe' note parsed as a call")
+    ok(ct.exit_post("خروج الان انعكاس 20 بيب"), "7: source 'exit now' not detected")
     # 6. arrows
     import gold_alerts as ga
     if hasattr(ga, "arrow"):

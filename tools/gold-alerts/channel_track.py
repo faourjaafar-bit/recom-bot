@@ -141,7 +141,9 @@ def relay(c, name=NAME):
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     ok = recom_now.send_card(chan, path, text)
     if ok:
-        inside = abs(spot - c["entry"]) <= 0.15 * risk  # at the entry now: open; otherwise a pending order there
+        # a "NOW" call is a market order: open at once, like the source and the trial score it (2026-12-01: Mahmoud's
+        # BUY NOW 3641 hit TP1 but sat as "pending" and was posted as "cancelled, not filled")
+        inside = c.get("order") == "now" or abs(spot - c["entry"]) <= 0.15 * risk
         recom_track.add({"key": key, "plan": plan, "market": inside, "hold": 8 * 3600, "kind": "relay", "msg": ok,
                          "win_at": 3, "ysym": sym, "valid_ts": time.time() + 4 * 3600, "size": dk.get("size", 1.0),
                          "manage": rule})
@@ -149,6 +151,12 @@ def relay(c, name=NAME):
         notify(f"📡 {label} {side.upper()} @{plan['entry']} POSTED to java_recomm: {score}/7\n" + lines)
         ga.log(f"relay posted {key} ok={ok}")
     return ok
+
+
+def exit_post(text):
+    """The source tells its readers to close now (Mahmoud 2026-12-01: "خروج الان انعكاس 20 بيب" = exit now, reversal)."""
+    import re
+    return bool(re.search(r"خروج|اقفل|اغلق|أغلق|\b(close|exit)\s*(now|all|the trade)", text, re.I))
 
 
 def confirm(side, ts, hours=3, skip=NAME):
@@ -204,6 +212,11 @@ def check(name=NAME):
             continue
         st["last_id"] = m["id"]
         c = ce.parse(name, m["text"])
+        if name in RELAY and exit_post(m["text"]):  # the source closed its call by hand: close our copy too
+            try:
+                recom_track.close_all("خروج يدوي من المصدر", f"{label} closed it", prefix=RELAY[name][2] + "|")
+            except Exception as e:
+                ga.log(f"source exit close failed: {e}")
         if c and any(o["side"] == c["side"] and o["entry"] == c["entry"] and o["stop"] == c["stop"]
                      and m["ts"] - o["ts"] < 24 * 3600 for o in st["calls"]):
             c = None  # the same order posted again as a reminder (Mahmoud does this): not a new call

@@ -486,7 +486,7 @@ def post(chan, text, reply=None):
 SUP = {1: "¹", 2: "²", 3: "³"}
 
 
-def close_all(note_ar, note_en, syms=None):
+def close_all(note_ar, note_en, syms=None, prefix=None):
     """Close every open java_recomm call now at the live price (user rule 2026-11-24: nothing stays open after the
     signal hours end at 23:00 Istanbul). Each card gets a reply: congrats in profit, hard luck in loss."""
     import live
@@ -496,6 +496,15 @@ def close_all(note_ar, note_en, syms=None):
     with lock():
         o, h = load(OPEN, {}), load(HIST, [])
         for key, t in list(o.items()):
+            if prefix and not key.startswith(prefix):  # one source's calls only (its own manual exit)
+                continue
+            if t["status"] == "pending" and prefix:  # the source cancelled an unfilled order
+                try:
+                    post(chan_for(t), f"⌛ {note_ar} · {note_en}: أُلغيت قبل التنفيذ / cancelled before the fill", t.get("msg"))
+                except Exception as e:
+                    ga.log(f"close_all cancel reply failed {key}: {e}")
+                del o[key]
+                continue
             if t["status"] == "pending" or (syms and t["sym"] not in syms):  # unfilled orders expire on their own
                 continue
             px = (live.quote(spot.get(t["sym"], t["sym"])) or {}).get("close")

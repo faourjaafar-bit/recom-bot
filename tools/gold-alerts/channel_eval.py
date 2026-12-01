@@ -53,6 +53,8 @@ def parse(name, text):
         return None
     side = "buy" if re.search(r"\bbuy\b", s, re.I) else "sell" if re.search(r"\bsell\b", s, re.I) else None
     if ar:
+        if re.search("احتمال|ممكن|لو ", s):  # "احتمال نبيع الدهب من 3680" = a maybe, not a call (2026-12-01)
+            return None
         if "بيع" in s and "شراء" in s:
             return None  # both sides named: not a single call
         side = "sell" if "بيع" in s else "buy"
@@ -120,7 +122,8 @@ def parse(name, text):
                  **{f"t{i + 1}": v for i, v in enumerate(pick)})
     elif name == "MahmoudGoldFX":  # "GOLD BUY LIMIT / Buy 3563 / Tp 3568 (x5) / Sl 3550" (also on one line, also "NOW")
         m = re.search(r"GOLD\s+(BUY|SELL)(?:\s+(LIMIT|STOP|NOW))?[^0-9]{0,30}" + NUM, s, re.I)
-        sl = re.search(r"\bSL\W*" + NUM, s, re.I)
+        # "🛑 Stop Loss: 3638" (his format since 2026-12-01) as well as "Sl 3550"
+        sl = re.search(r"(?:\bSL|\bStop\s*Loss)\W*" + NUM, s, re.I)
         tps = [num(x) for x in re.findall(r"\bTP\s*\d?\W*" + NUM, s, re.I)]
         if not (m and sl and tps):
             return None
