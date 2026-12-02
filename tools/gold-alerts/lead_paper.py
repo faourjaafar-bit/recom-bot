@@ -1,0 +1,125 @@
+"""JAVA's own candle-read LEADER, on a live paper test first (user, 2026-12-02: "read live candles to lead recoms ... lead
+and read well and foresight"; chose "read on every card" + this 2-week owner-only test, 12-02 .. 12-16).
+
+Setup (best of 143 tested on TradingView gold, 15m, 2026-12-02; it passed the GATE but the idea did NOT hold on 30m/1h
+and earned ~0 in the first half, so it may be luck; that is why it is tested live before it leads):
+  bias    zone4h.plan() on the last closed 4H candle (bullish / bearish line)
+  where   London + New York hours (07:00-20:00 UTC)
+  when    a closed 15-min candle wicks through EMA20 against the bias and CLOSES back on the bias side
+  stop    0.1 ATR beyond that candle;  target 3R;  max 12 h (48 candles), then closed at the price
+Backtest: 127 trades, 32% wins, +0.21R, PF 1.30, halves +0.04 / +0.38R.
+It leads java_recomm only if the live test is positive after ~20 trades AND the user says yes.
+
+  .venv/bin/python lead_paper.py run      # check the last closed candle + follow open trades (cloud, every 5 min)
+  .venv/bin/python lead_paper.py status   # the record so far
+"""
+import json
+import os
+import sys
+import time
+
+import tvbars
+import zone4h
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FILE = os.path.join(HERE, "cache", "lead_paper.json")
+END = 1797368400  # 2026-12-16 00:00 Istanbul
+RR, STOPK, MAXBARS, COST = 3.0, 0.1, 48, 0.25
+
+
+def ema(xs, n):
+    k, e, out = 2 / (n + 1), xs[0], []
+    for x in xs:
+        e = x * k + e * (1 - k)
+        out.append(e)
+    return out
+
+
+def notify(text):
+    import gold_alerts as ga
+    import urllib.parse
+    import urllib.request
+    e = ga.load_env(ga.ENV_PATH)
+    data = urllib.parse.urlencode({"chat_id": e["TELEGRAM_CHAT_ID"], "text": text}).encode()
+    try:
+        urllib.request.urlopen(f"https://api.telegram.org/bot{e['TELEGRAM_BOT_TOKEN']}/sendMessage", data, timeout=20)
+    except Exception as ex:
+        print("notify failed:", ex)
+
+
+def record(st):
+    rs = [t["r"] for t in st["closed"]]
+    if not rs:
+        return "no closed trades yet"
+    w = sum(r > 0 for r in rs)
+    return f"{len(rs)} closed, {w} wins ({w / len(rs):.0%}), {sum(rs):+.2f}R, avg {sum(rs) / len(rs):+.2f}R"
+
+
+def run():
+    st = json.load(open(FILE)) if os.path.exists(FILE) else {"seen": 0, "open": [], "closed": []}
+    now = time.time()
+    m = tvbars.bars("OANDA:XAUUSD", "15", 300)
+    m = [x for x in m if x["ts"] + 900 <= now]  # closed candles only
+    if len(m) < 80:
+        return
+    # 1) follow open paper trades on the candles since their entry
+    for t in list(st["open"]):
+        d = 1 if t["side"] == "buy" else -1
+        after = [x for x in m if x["ts"] > t["ts"]]
+        r = None
+        for k, x in enumerate(after):
+            if (x["l"] <= t["stop"]) if d > 0 else (x["h"] >= t["stop"]):
+                r, why = -1.0, "stop"
+                break
+            if (x["h"] >= t["tgt"]) if d > 0 else (x["l"] <= t["tgt"]):
+                r, why = RR, "target 3R"
+                break
+            if k + 1 >= MAXBARS:
+                r, why = (x["c"] - t["entry"]) * d / t["risk"], "12h time exit"
+                break
+        if r is not None:
+            r -= COST / t["risk"]
+            t.update(r=round(r, 2), why=why)
+            st["open"].remove(t)
+            st["closed"].append(t)
+            icon = "🟢▲" if r > 0 else "🔴▼"
+            notify(f"🧪 JAVA lead test: {t['side'].upper()} @{t['entry']:.1f} closed, {why} {icon} {r:+.2f}R\n"
+                   f"Record: {record(st)} (paper, owner only)")
+    # 2) a new signal on the last closed 15-min candle (each candle once)
+    i = len(m) - 1
+    x = m[i]
+    if x["ts"] <= st["seen"] or now > END:
+        json.dump(st, open(FILE, "w"))
+        return
+    st["seen"] = x["ts"]
+    hr = (x["ts"] // 3600) % 24
+    h4 = tvbars.bars("OANDA:XAUUSD", "240", 200)
+    j = len(h4) - 2 if h4[-1]["ts"] + 4 * 3600 > now else len(h4) - 1
+    p = zone4h.plan(h4, j)
+    c = [y["c"] for y in m]
+    e20 = ema(c, 20)[i]
+    tr = [0] + [max(y["h"], q["c"]) - min(y["l"], q["c"]) for q, y in zip(m, m[1:])]
+    atr = ema(tr, 14)[i]
+    if p and 7 <= hr < 20 and not st["open"]:
+        d = p["bias"]
+        near = abs((x["l"] if d > 0 else x["h"]) - e20) <= 0.5 * atr
+        back = (x["l"] < e20 < x["c"]) if d > 0 else (x["h"] > e20 > x["c"])
+        if near and back:
+            stop = x["l"] - STOPK * atr if d > 0 else x["h"] + STOPK * atr
+            risk = abs(x["c"] - stop)
+            t = {"side": "buy" if d > 0 else "sell", "entry": x["c"], "stop": stop, "risk": risk,
+                 "tgt": x["c"] + d * RR * risk, "ts": x["ts"]}
+            st["open"].append(t)
+            notify(f"🧪 JAVA lead test (paper, owner only): {t['side'].upper()} gold @{t['entry']:.1f}\n"
+                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f}\n"
+                   f"15m candle wicked through EMA20 and closed back. Record: {record(st)}")
+    json.dump(st, open(FILE, "w"))
+
+
+if __name__ == "__main__":
+    arg = sys.argv[1] if len(sys.argv) > 1 else "status"
+    if arg == "run":
+        run()
+    else:
+        st = json.load(open(FILE)) if os.path.exists(FILE) else {"open": [], "closed": []}
+        print(record(st), "| open:", st["open"])

@@ -671,6 +671,14 @@ def card_text(plan, sym, gold, icon=None, claim=True):
         why = {"market": " (إغلاق السوق / market close)",
                "hours": " (نهاية ساعات التوصيات / end of signal hours)"}.get(plan.get("close_why"), "")
         out += f"\n\n⏰ تُغلق Closes: {ist(plan['close_by'])} إسطنبول{why}"
+    if gold:  # JAVA's own live candle read on every gold card, a read and never a filter (user, 2026-12-02: "lead")
+        try:
+            import javaread
+            r = javaread.read(plan["side"])
+            if r:
+                out += "\n\n" + r
+        except Exception as e:
+            ga.log(f"javaread failed: {e}")
     return out
 
 
