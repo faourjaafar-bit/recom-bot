@@ -158,8 +158,30 @@
    "ts": 1796199490.0,
    "status": "new",
    "relayed": true
+  },
+  {
+   "side": "buy",
+   "entry": 3621.5,
+   "stop": 3611.0,
+   "order": "now",
+   "tps": [
+    3627.0,
+    3631.0,
+    3636.0,
+    3640.0,
+    3645.0
+   ],
+   "t1": 3627.0,
+   "t2": 3636.0,
+   "t3": 3645.0,
+   "id": 28602,
+   "ts": 1796200881.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "lean",
+   "relayed": true
   }
  ],
- "last_id": 28600,
+ "last_id": 28602,
  "verdict": null
 }
