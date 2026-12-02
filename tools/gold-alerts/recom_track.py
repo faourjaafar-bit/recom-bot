@@ -528,6 +528,97 @@ def close_all(note_ar, note_en, syms=None, prefix=None):
     return done
 
 
+def candle15(sym, side, b=None):
+    """The candle-change read (user, 2026-12-02: "reconsider the best move with candle changing analysis"): the last
+    CLOSED 15-minute candle, built from live 1-minute bars, judged for `side`:
+      "break"   closed beyond the previous 15-min candle's high (buy) / low (sell): the turn is confirmed
+      "lean"    closed in the side's direction with a body of 40%+ of its range, no break yet
+      "against" closed the other way with a 40%+ body
+      "flat"    anything else (doji / small body)
+    Returns (verdict, text)."""
+    b = b or live_bars(sym)
+    groups = {}
+    for x in b:
+        groups.setdefault(int(x["ts"]) // 900, []).append(x)
+    keys = sorted(groups)[:-1]  # the newest 15-min candle is still forming
+    if len(keys) < 2:
+        return "flat", "no 15-min candles"
+    cur, prev = groups[keys[-1]], groups[keys[-2]]
+    o, c = cur[0]["o"], cur[-1]["c"]
+    hi, lo = max(x["h"] for x in cur), min(x["l"] for x in cur)
+    ph, pl = max(x["h"] for x in prev), min(x["l"] for x in prev)
+    d = 1 if side == "buy" else -1
+    strong = abs(c - o) >= 0.4 * (hi - lo) if hi > lo else False
+    if (c > ph) if d > 0 else (c < pl):
+        v = "break"
+    elif strong and (c - o) * d > 0:
+        v = "lean"
+    elif strong:
+        v = "against"
+    else:
+        v = "flat"
+    f = (lambda x: f"{x:.1f}") if sym == "GC=F" else (lambda x: f"{x:.2f}")
+    txt = {"break": f"15-min candle closed {f(c)} beyond {f(ph if d > 0 else pl)}: turn confirmed",
+           "lean": f"15-min candle {f(o)}→{f(c)} leans {side}, no break of {f(ph if d > 0 else pl)} yet",
+           "against": f"15-min candle {f(o)}→{f(c)} still against the {side}",
+           "flat": f"15-min candle {f(o)}→{f(c)} undecided"}[v]
+    return v, txt
+
+
+def flip(sym, side, src):
+    """OPPOSITE SIGNAL = CLOSE NOW (user, 2026-12-02: "once signals and recomes interrupt, try closing the deal directly
+    based on opposite signals, and reconsider the best move with candle changing analysis"). Every open java_recomm call
+    on `sym` against `side` is closed at the live price (a pending order is cancelled), with a reply under its card that
+    names the opposite signal and gives the 15-min candle read. Tested on the 7 real cases since 11-25 where a tracked
+    channel posted the other way while our gold call was open: closing there = +6.4R vs +3.3R held.
+    (Bot-vs-bot flips are NOT closed here: on 60 days of gold bars closing on the bot's own opposite signal lost;
+    recom_now.market_shifted needs the 15-min candle break for those.) Returns (closed [(key, r)], verdict, text)."""
+    import live
+    spot = {"GC=F": "OANDA:XAUUSD", "CL=F": "FX:USOIL"}
+    verdict, txt = candle15(sym, side)
+    done = []
+    with lock():
+        o, h = load(OPEN, {}), load(HIST, [])
+        for key, t in list(o.items()):
+            if t["sym"] != sym or t["side"] == side or t.get("kind") == "plan":
+                continue
+            if t["status"] == "pending":
+                try:
+                    post(chan_for(t), f"⌛ إشارة معاكسة ({src}): أُلغي الأمر قبل التنفيذ\n"
+                                      f"⌛ Opposite signal ({src}): order cancelled before the fill", t.get("msg"))
+                except Exception as e:
+                    ga.log(f"flip cancel reply failed {key}: {e}")
+                del o[key]
+                done.append((key, None))
+                continue
+            px = (live.quote(spot.get(sym, sym)) or {}).get("close")
+            if not px:
+                continue
+            r = realized_r(t, px)
+            f = (lambda v: f"{v:.1f}") if t["gold"] else (lambda v: f"{v:.2f}")
+            mv = move(t, "en", px).split(" (")[0]
+            nxt = {"break": f"الشمعة تؤكد الاتجاه الجديد ({side.upper()}) · the candle confirms the new {side.upper()}",
+                   "lean": f"الشمعة تميل إلى {side.upper()} بلا كسر بعد · candle leans {side.upper()}, no break yet",
+                   "against": "الشمعة لم تنقلب بعد: ننتظر · candle has not turned yet: we wait, no new entry",
+                   "flat": "الشمعة محايدة: ننتظر · candle undecided: we wait"}[verdict]
+            try:
+                post(chan_for(t), f"🔄 إشارة معاكسة ({src}): أُغلقت عند {f(px)} {mv}\n"
+                                  f"🔄 Opposite signal ({src}): closed at {f(px)} {mv}\n"
+                                  f"🕯 {nxt}\n"
+                                  + ("🎉 مبروك Congrats! صفقة رابحة" if r > 0 else "🍀 حظ سيئ Hard luck، نعوّضها بالتوصية التالية"),
+                     t.get("msg"))
+            except Exception as e:
+                ga.log(f"flip reply failed {key}: {e}")
+            h.append({"key": key, "status": "flipped", "r": round(r, 2), "closed": time.time(),
+                      **{k: t.get(k) for k in LEVELS}, "exit": px})
+            del o[key]
+            done.append((key, round(r, 2)))
+            ga.log(f"flip: {key} closed at {px} on opposite {side} from {src}, r={r:.2f}, candle {verdict}")
+        json.dump(o, open(OPEN, "w"), indent=1)
+        json.dump(h, open(HIST, "w"), indent=1)
+    return done, verdict, txt
+
+
 def signal_end(ts):
     """The end of the JAVA signal hours after ts: 20:00 UTC (23:00 Istanbul) on the same weekday."""
     from datetime import timedelta

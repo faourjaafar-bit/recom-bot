@@ -114,6 +114,8 @@ def relay(c, name=NAME):
     # "other recom scouts for the same idea, recom just on market makers case"). The 7 checks never ask whether the
     # direction is right: both losing SELLs had the scout + flows leaning UP and still passed 4/7.
     sc = dk["votes"].get("scout", 0) * d
+    if c.get("candle") == "against":  # it just closed our call the other way: enter only once the candle turns
+        hard.append("the 15-min candle has not turned to the " + side + " yet")
     if second and sc < 0:
         hard.append(f"the scout's trend is against the {side}")
     who = confirm(side, c["ts"], skip=name)
@@ -173,6 +175,22 @@ def confirm(side, ts, hours=3, skip=NAME):
     return out
 
 
+def opposite_now(c, label):
+    """OPPOSITE SIGNAL = CLOSE NOW (user, 2026-12-02): a tracked channel's live gold call against our open java_recomm
+    gold call closes ours at the live price (recom_track.flip), with the 15-min candle read under the card. The candle
+    verdict is kept on the call: relay() does not post the new side while the candle is still against it."""
+    c["flip_done"] = True
+    try:
+        done, verdict, txt = recom_track.flip("GC=F", c["side"], label)
+        c["candle"] = verdict
+        if done:
+            notify(f"🔄 {label} {c['side'].upper()} @{c['entry']:.1f} is against our open gold call: closed "
+                   + ", ".join(f"{k.split('|')[0]} {'cancelled' if r is None else f'{r:+.2f}R'}" for k, r in done)
+                   + f"\n🕯 {txt}")
+    except Exception as e:
+        ga.log(f"opposite_now failed: {e}")
+
+
 def zp_bars(sym):
     from datetime import datetime, timezone
     import zone_plan as zp
@@ -228,6 +246,8 @@ def check(name=NAME):
             tps = " / ".join(f"{c[k]:.1f}" for k in ("t1", "t2", "t3") if c.get(k))
             notify(f"📡 {label} #{len(st['calls'])}: {c['side'].upper()} gold @{c['entry']:.1f} "
                    f"SL {c['stop']:.1f} TP {tps}: " + ("checking it through the JAVA filter" if name in RELAY else "trial only, not posted"))
+            if c.get("order") != "stop":  # a live call the other way closes our open gold call at once (2026-12-02)
+                opposite_now(c, label)
             if name in RELAY and c.get("order") != "stop":  # breakout orders are not relayed
                 try:  # the user wants the filtered calls in java_recomm now (2026-11-24); the trial score keeps running
                     c["relayed"] = bool(relay(c, name))
@@ -244,6 +264,10 @@ def check(name=NAME):
         for c in live_calls:
             if not bars:
                 break
+            # a breakout (stop) order the other way counts once price reaches its entry (it is then a live trade)
+            if (c.get("order") == "stop" and not c.get("flip_done") and time.time() - c["ts"] < 4 * 3600
+                    and (bars[-1]["c"] - c["entry"]) * (1 if c["side"] == "buy" else -1) >= 0):
+                opposite_now(c, label + " (order triggered)")
             res = ce.simulate(c, bars)
             if res["status"] in FINAL:
                 c.update(res)

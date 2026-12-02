@@ -238,30 +238,39 @@ def main():
 
 def market_shifted(sym, chan):
     """The ONLY early close (user, 2026-11-23): the market has totally shifted. That means the fresh vote points
-    the other way with at least 2 of its 3 signals, and the open call is already down 0.5R or more.
+    the other way and the open call is already down 0.5R or more, OR (2026-12-02) the Hunter fires the other way and
+    the last 15-min candle closed beyond the previous one's high / low in that direction.
     The call is closed with a reply under its card and counted in the scorecard at its real result."""
     with recom_track.lock():
         op = recom_track.load(recom_track.OPEN, {})
-        key, t = next(((k, v) for k, v in op.items() if v["sym"] == sym and v.get("kind") == "now"), (None, None))
+        key, t = next(((k, v) for k, v in op.items() if v["sym"] == sym and v.get("kind") != "plan"
+                       and v.get("status") != "pending"), (None, None))
         if not t:
             return False
         import desk
         dk = desk.decide(sym)
         px = dk["px"]
-        r = recom_track.r_of(t, px)
+        r = recom_track.realized_r(t, px)  # a claim-rule relay may have booked part at TP1 / TP2
         # a total shift = the Hunter fires the other way (2-agent desk) and the call is down 0.5R or more
         h = dk["votes"].get("hunter", 0)
         opposite = (h < 0 if t["side"] == "buy" else h > 0)
-        if not opposite or r > -0.5:
+        # 2026-12-02 (user: "close the deal directly based on opposite signals ... with candle changing analysis"):
+        # the Hunter's opposite signal also closes the call when the 15-min candle breaks the other way. 60-day test,
+        # close on the bot's own opposite signal + candle break, new call taken: gold +32.9R (= holding), oil +29.6R
+        # vs +23.8R held; without the candle break it LOST (gold +25.6R), so the break is required.
+        newside = "buy" if t["side"] == "sell" else "sell"
+        verdict, ctxt = recom_track.candle15(sym, newside) if opposite else (None, "")
+        if not opposite or (r > -0.5 and verdict != "break"):
             return False
         f = (lambda v: f"{v:.1f}") if t["gold"] else (lambda v: f"{v:.2f}")
         try:
             recom_track.post(recom_track.chan_for(t), f"🔄 تغيّر السوق بالكامل، أُغلقت عند {f(px)} {recom_track.move(t, 'en', px).split(' (')[0]}\n"
-                                   f"🔄 Market shifted: closed at {f(px)}. A new call follows.", t.get("msg"))
+                                   f"🔄 Market shifted: closed at {f(px)}. A new call follows.\n🕯 {ctxt}", t.get("msg"))
         except Exception as e:
             ga.log(f"recom_now shift reply failed: {e}")
         hist = recom_track.load(recom_track.HIST, [])
-        hist.append({"key": key, "status": "shifted", "r": round(r, 2), "closed": datetime.now(timezone.utc).timestamp()})
+        hist.append({"key": key, "status": "shifted", "r": round(r, 2), "closed": datetime.now(timezone.utc).timestamp(),
+                     **{k: t.get(k) for k in recom_track.LEVELS}, "exit": px})
         json.dump(hist, open(recom_track.HIST, "w"), indent=1)
         del op[key]
         json.dump(op, open(recom_track.OPEN, "w"), indent=1)
