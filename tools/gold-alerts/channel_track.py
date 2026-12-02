@@ -129,6 +129,7 @@ def relay(c, name=NAME):
         hard.append("no second source on the same side (other channels, our tested bot)")
     else:
         lines += "\n✅ same idea from: " + ", ".join(who)
+    lines += star_note(side, c["ts"])
     if hard or score < need:
         notify(f"📡 {label} {side.upper()} @{c['entry']:.1f} NOT posted: {score}/7"
                + (" · cannot be traded: " + ", ".join(hard) if hard else f" (needs {need})") + "\n" + lines)
@@ -171,12 +172,29 @@ def confirm(side, ts, hours=3, skip=NAME):
     """Names of the OTHER tracked channels that posted a gold call on the same side within `hours` of ts."""
     out = []
     for name, label in TRIALS.items():
-        if name == skip:
+        if name == skip or name in SCORE_ONLY:  # score-only channels emphasize (see star_note), they never vote
             continue
         calls = recom_track.load(trial_file(name), {}).get("calls", [])
         if any(x.get("side") == side and abs(x.get("ts", 0) - ts) <= hours * 3600 for x in calls):
             out.append(label)
     return out
+
+
+def star_note(side, ts, mins=60):
+    """Star Trading = EMPHASIZER, not a voter (user, 2026-12-02: "mark him as a catalyst or emphasizer but keep him").
+    Month test over 209 Mahmoud / VIP / Market Makers calls: Star on the same side in the hour before = +0.55R (n=15),
+    nothing = +0.37R, the OTHER side = -0.36R (n=18). So agreement is shown as emphasis, the opposite as a warning;
+    neither blocks or posts anything. Owner messages only."""
+    calls = [x for x in recom_track.load(trial_file("StarTrading_Academy48"), {}).get("calls", [])
+             if 0 <= ts - x.get("ts", 0) <= mins * 60]
+    if not calls:
+        return ""
+    x = calls[-1]
+    ago = int((ts - x["ts"]) / 60)
+    if x["side"] == side:
+        return f"\n⭐ Star Trading emphasizes it: {x['side'].upper()} @{x['entry']:.1f} {ago} min ago"
+    return (f"\n⚠️ Star Trading called {x['side'].upper()} @{x['entry']:.1f} {ago} min ago, against this call "
+            f"(past month: such calls averaged -0.36R; warning only)")
 
 
 def opposite_now(c, label):
