@@ -199,6 +199,11 @@ def build(t, eq, lim, account_live, pos):
     cap = lim["max_position_pct_of_equity"] if account_live else \
         lim.get("demo_max_position_pct_of_equity", lim["max_position_pct_of_equity"])
     qty = rnd(min(by_risk, eq * cap / 100 / px), step)
+    fixed = (lim.get("live_fixed_qty") or {}).get(sym) if account_live else None
+    if fixed:  # the user's own size per live trade (2026-12-03: "0.01" = 0.01 XAUUSDT, about $37 of gold)
+        qty = rnd(float(fixed), step)
+        if qty * px > 0.25 * eq:
+            return None, f"fixed size {qty} is ${qty * px:,.0f}, over 25% of the ${eq:,.0f} account"
     if qty < minq:
         return None, f"size {qty} below Bybit's minimum {minq} (account too small for this stop)"
     side = "Buy" if d > 0 else "Sell"
