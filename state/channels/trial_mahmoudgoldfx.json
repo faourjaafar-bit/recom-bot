@@ -419,10 +419,13 @@
    "t3": 3670.0,
    "id": 2820,
    "ts": 1796222739.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "break",
-   "relayed": false
+   "relayed": false,
+   "passed": 2,
+   "r": 0.95,
+   "pips": 0
   },
   {
    "side": "buy",
