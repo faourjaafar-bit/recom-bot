@@ -15,7 +15,8 @@
    "status": "open",
    "passed": 0,
    "hold": 14400,
-   "close_by": 1796201005.162119
+   "close_by": 1796201005.162119,
+   "done_ts": 1796193791
   }
  },
  "done": [
