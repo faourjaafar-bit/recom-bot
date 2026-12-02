@@ -20,7 +20,7 @@
   "win_at": 3,
   "close_by": 1796248800.0,
   "manage": "claim",
-  "done_ts": 1796177340,
+  "done_ts": 1796178240,
   "tick": 1796177438.198301,
   "tick_r": 0.01077394030729207
  },
@@ -36,7 +36,7 @@
   "posted": 1796178256.840665,
   "valid": 1796192656.8404932,
   "filled": 1796178256.840665,
-  "passed": 0,
+  "passed": 1,
   "status": "open",
   "hold": 28800,
   "kind": "relay",
@@ -44,6 +44,7 @@
   "msg": 582,
   "win_at": 3,
   "close_by": 1796207055.753315,
-  "manage": "claim"
+  "manage": "claim",
+  "done_ts": 1796178240
  }
 }
