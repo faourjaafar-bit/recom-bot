@@ -29,7 +29,7 @@ FILES = ("recom_open.json", "recom_history.json", "live_recom.json", "forward.js
          "channels/trial_mmsignalsfx.json", "channels/trial_xauusd_signals.json", "channels/table.json",
          "channels/trial_mahmoudgoldfx.json", "channels/trial_gold_vip_signanlas.json", "patch_said.json",
          "nyopen_paper.json", "paper_rules.json",
-         "chart_read.json", "level_odds_table.json", "reader_paper.json")  # 30-min chart read to java_recomm (2026-11-29)  # NY-open rule paper test, owner only (2026-11-27)  # the priority channel (2026-11-26)
+         "chart_read.json", "level_odds_table.json", "reader_paper.json", "zone4h.json")  # 30-min chart read to java_recomm (2026-11-29)  # NY-open rule paper test, owner only (2026-11-27)  # the priority channel (2026-11-26)
 # The phone's /kill creates this file; it lives in state/ so it survives between runs (a /kill sent while the Mac is off still holds).
 SAFE = os.path.join(ROOT, "tools", "trading-safety")
 KILL = "KILL_SWITCH"
@@ -127,6 +127,7 @@ def main():
             step("paper_rules.py", "run")  # VWAP (oil) + VALUE (gold, oil) paper test, owner only
             step("chart_read.py", "send")  # 30-min candle & level read to java_recomm, once per closed candle
             step("reader.py", "run")  # 7-check reader: owner-only paper test to 12-25
+            step("zone4h.py", "send")  # my own Akl-style 4H plan to java_trading, only when the plan changes (2026-12-02)
             push()
         n += 1
         time.sleep(max(0, 60 - (time.time() - t0) % 60))
