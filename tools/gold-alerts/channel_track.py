@@ -39,8 +39,13 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # Mahmoud Gold FX (user, 2026-11-30: "mahmoud recom should be taken in @@ from now on"; earlier "when it hits 2/7 go
 # and dont ask me"): 2/7, no second opinion, managed with the claim rule (take profit at each TP, stop to entry at TP1).
 # Gold VIP Signals (user, 2026-11-30: "4/7 is accepted always", then "yes, post them"): 4/7, no second opinion, claim rule.
-RELAY = {"mmsignalsfx": (NEED, True, "GOLDMM", None), "MahmoudGoldFX": (2, False, "GOLDMAH", "claim"),
+RELAY = {"mmsignalsfx": (NEED, True, "GOLDMM", None), "MahmoudGoldFX": (0, False, "GOLDMAH", "claim"),
          "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim")}
+# ALWAYS FOLLOW (user, 2026-12-02: "why didnt you follow mahmoud ... plz follow him always"; that day the filter skipped
+# his SELL 3612 (1/7), BUY STOP 3615 (+1.43R, breakout) and BUY NOW 3626 (+1.29R, candle rule)): every call of his is
+# posted, breakout (stop) orders as pending orders at his level. The 7 checks are shown on the card only. Still never
+# posted: no live price, price already beyond his stop or already at his TP1 (nothing left to trade).
+ALWAYS = {"MahmoudGoldFX"}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 
@@ -118,7 +123,7 @@ def relay(c, name=NAME):
     # "other recom scouts for the same idea, recom just on market makers case"). The 7 checks never ask whether the
     # direction is right: both losing SELLs had the scout + flows leaning UP and still passed 4/7.
     sc = dk["votes"].get("scout", 0) * d
-    if c.get("candle") == "against":  # it just closed our call the other way: enter only once the candle turns
+    if c.get("candle") == "against" and name not in ALWAYS:  # it just closed our call the other way: enter only once the candle turns
         hard.append("the 15-min candle has not turned to the " + side + " yet")
     if second and sc < 0:
         hard.append(f"the scout's trend is against the {side}")
@@ -270,7 +275,7 @@ def check(name=NAME):
                    f"SL {c['stop']:.1f} TP {tps}: " + ("checking it through the JAVA filter" if name in RELAY else "trial only, not posted"))
             if c.get("order") != "stop" and name not in SCORE_ONLY:  # a live call the other way closes our open gold call at once (2026-12-02)
                 opposite_now(c, label)
-            if name in RELAY and c.get("order") != "stop":  # breakout orders are not relayed
+            if name in RELAY and (c.get("order") != "stop" or name in ALWAYS):  # breakout orders: only ALWAYS sources
                 try:  # the user wants the filtered calls in java_recomm now (2026-11-24); the trial score keeps running
                     c["relayed"] = bool(relay(c, name))
                 except Exception as e:
