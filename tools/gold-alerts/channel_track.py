@@ -25,7 +25,11 @@ NAME, GOAL, GATE = "mmsignalsfx", 30, 0.05
 # Mahmoud Gold FX is the PRIORITY channel (user, 2026-11-26: "close follow up on him ... keep it priority"): checked first,
 # scored only (nothing of his goes to java_recomm), every call and result goes to the owner's bot chat.
 TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "XAUUSD_Signals": "XAUUSD_Signals",
-          "Gold_Vip_Signanlas": "Gold VIP Signals"}
+          "Gold_Vip_Signanlas": "Gold VIP Signals", "StarTrading_Academy48": "Star Trading"}
+# scored only: their calls never close or touch our java_recomm calls (user, 2026-12-02: "go trials and back testing 1 month";
+# month backtest at their price (filled on touch): 66 calls, 83% wins, +0.06R, first half -0.2R; entering at the real price
+# when posted: +0.12R on 5-min bars but -0.02R on 1-min (last 10 days). Below the +0.08R gate, not trusted yet)
+SCORE_ONLY = {"StarTrading_Academy48"}
 
 
 def trial_file(name):
@@ -246,7 +250,7 @@ def check(name=NAME):
             tps = " / ".join(f"{c[k]:.1f}" for k in ("t1", "t2", "t3") if c.get(k))
             notify(f"📡 {label} #{len(st['calls'])}: {c['side'].upper()} gold @{c['entry']:.1f} "
                    f"SL {c['stop']:.1f} TP {tps}: " + ("checking it through the JAVA filter" if name in RELAY else "trial only, not posted"))
-            if c.get("order") != "stop":  # a live call the other way closes our open gold call at once (2026-12-02)
+            if c.get("order") != "stop" and name not in SCORE_ONLY:  # a live call the other way closes our open gold call at once (2026-12-02)
                 opposite_now(c, label)
             if name in RELAY and c.get("order") != "stop":  # breakout orders are not relayed
                 try:  # the user wants the filtered calls in java_recomm now (2026-11-24); the trial score keeps running
@@ -265,7 +269,7 @@ def check(name=NAME):
             if not bars:
                 break
             # a breakout (stop) order the other way counts once price reaches its entry (it is then a live trade)
-            if (c.get("order") == "stop" and not c.get("flip_done") and time.time() - c["ts"] < 4 * 3600
+            if (name not in SCORE_ONLY and c.get("order") == "stop" and not c.get("flip_done") and time.time() - c["ts"] < 4 * 3600
                     and (bars[-1]["c"] - c["entry"]) * (1 if c["side"] == "buy" else -1) >= 0):
                 opposite_now(c, label + " (order triggered)")
             res = ce.simulate(c, bars)

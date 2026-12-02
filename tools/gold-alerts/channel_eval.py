@@ -22,7 +22,7 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "cache", "channels")
-CHANNELS = ["mmsignalsfx", "signalsproviderfx", "anabelsignals", "fxgoldsignals", "XAUUSD_Signals"]
+CHANNELS = ["mmsignalsfx", "signalsproviderfx", "anabelsignals", "fxgoldsignals", "XAUUSD_Signals", "StarTrading_Academy48"]
 NUM = r"(\d{1,2},?\d{3}(?:\.\d+)?)"
 
 
@@ -155,6 +155,20 @@ def parse(name, text):
         if (c["entry"] - c["stop"]) * d_ <= 0:
             fixed = c["stop"] - 100 * d_
             if 0 < (c["entry"] - fixed) * d_ <= 40:
+                c["stop"], c["sl_typo"] = fixed, True
+    elif name == "StarTrading_Academy48":  # "Gold BUY---3623 / TP1---3626 ... TP5---3638 / SI. ---3612" (2026-12-02)
+        m = re.search(r"gold\W*(buy|sell)\W*" + NUM, s, re.I)
+        sl = re.search(r"\bS[IL1l]\W*" + NUM, s)  # they write "SI." for SL
+        tps = [num(x) for x in re.findall(r"\bTP\s*\d?\W*" + NUM, s, re.I)]
+        if not (m and sl and tps):
+            return None
+        pick = tps if len(tps) <= 3 else [tps[0], tps[len(tps) // 2], tps[-1]]
+        c.update(side=m.group(1).lower(), entry=num(m.group(2)), stop=num(sl.group(1)), tps=tps,  # limit at their price: their "entry" is ~$2.4 past the real price half the time
+                 **{f"t{i + 1}": v for i, v in enumerate(pick)})
+        d_ = 1 if c["side"] == "buy" else -1  # one-digit stop typo ("SI. 3512" at BUY 3623 meant 3612)
+        if not 0 < (c["entry"] - c["stop"]) * d_ <= 40:
+            fixed = next((w for w in (c["stop"] + 100, c["stop"] - 100) if 0 < (c["entry"] - w) * d_ <= 40), None)
+            if fixed:
                 c["stop"], c["sl_typo"] = fixed, True
     elif name == "signalsproviderfx":
         if re.search(r"VIP|SALE|win rate", s) and not re.search(r"#freesignal|#gold|#xauusd", s, re.I):
