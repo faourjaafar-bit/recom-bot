@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 
 import gold_alerts as ga
 import zone_plan as zp
+import bilingual  # noqa: E402  Arabic and English on separate lines (user, 2026-12-02)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OPEN = os.path.join(HERE, "cache", "recom_open.json")
@@ -340,7 +341,7 @@ def follow(save=True):
 
 def post(chan, text, reply=None):
     env = ga.load_env(ga.ENV_PATH)
-    f = {"chat_id": chan, "text": text, "disable_web_page_preview": "true"}
+    f = {"chat_id": chan, "text": bilingual.split(text), "disable_web_page_preview": "true"}
     if reply:
         f["reply_to_message_id"] = reply
         f["allow_sending_without_reply"] = "true"

@@ -26,6 +26,7 @@ import gold_alerts as ga
 import news_rt
 import recom_track
 import zone_plan as zp
+import bilingual  # noqa: E402  Arabic and English on separate lines (user, 2026-12-02)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEARN = os.path.join(HERE, "cache", "news_learn.json")
@@ -247,7 +248,7 @@ def lesson(t, key):
     lines.append("The newsroom grades these themes on the real move and re-weights them.")
     try:
         e = ga.load_env(ga.ENV_PATH)
-        data = urllib.parse.urlencode({"chat_id": e["TELEGRAM_CHAT_ID"], "text": "\n".join(lines)}).encode()
+        data = urllib.parse.urlencode({"chat_id": e["TELEGRAM_CHAT_ID"], "text": bilingual.split("\n".join(lines))}).encode()
         urllib.request.urlopen(f"https://api.telegram.org/bot{e['TELEGRAM_BOT_TOKEN']}/sendMessage", data, timeout=20)
     except Exception as ex:
         ga.log(f"lesson send failed: {ex}")

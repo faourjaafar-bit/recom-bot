@@ -16,6 +16,7 @@ import urllib.request
 import channel_eval as ce
 import gold_alerts as ga
 import recom_track
+import bilingual  # noqa: E402  Arabic and English on separate lines (user, 2026-12-02)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILE = os.path.join(HERE, "cache", "channels", "trial_mmsignalsfx.json")
@@ -33,7 +34,7 @@ FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 def notify(text):
     e = ga.load_env(ga.ENV_PATH)
-    data = urllib.parse.urlencode({"chat_id": e["TELEGRAM_CHAT_ID"], "text": text}).encode()
+    data = urllib.parse.urlencode({"chat_id": e["TELEGRAM_CHAT_ID"], "text": bilingual.split(text)}).encode()
     try:
         urllib.request.urlopen(f"https://api.telegram.org/bot{e['TELEGRAM_BOT_TOKEN']}/sendMessage", data, timeout=20)
     except Exception as ex:
