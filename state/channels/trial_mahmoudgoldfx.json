@@ -350,9 +350,12 @@
    "t3": 3630.0,
    "id": 2724,
    "ts": 1796199808.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "lean"
+   "candle": "lean",
+   "passed": 3,
+   "r": 1.43,
+   "pips": 150
   }
  ],
  "last_id": 2749,
