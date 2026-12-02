@@ -402,8 +402,47 @@
    "passed": 0,
    "r": -1.0,
    "pips": -60
+  },
+  {
+   "side": "buy",
+   "entry": 3645.0,
+   "stop": 3638.0,
+   "order": "now",
+   "tps": [
+    3650.0,
+    3655.0,
+    3660.0,
+    3670.0
+   ],
+   "t1": 3650.0,
+   "t2": 3660.0,
+   "t3": 3670.0,
+   "id": 2820,
+   "ts": 1796222739.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "break",
+   "relayed": false
+  },
+  {
+   "side": "buy",
+   "entry": 3649.0,
+   "stop": 3642.0,
+   "order": "now",
+   "tps": [
+    3655.0,
+    3660.0
+   ],
+   "t1": 3655.0,
+   "t2": 3660.0,
+   "id": 2834,
+   "ts": 1796223949.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "break",
+   "relayed": true
   }
  ],
- "last_id": 2805,
+ "last_id": 2837,
  "verdict": null
 }

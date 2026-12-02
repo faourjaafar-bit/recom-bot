@@ -204,12 +204,15 @@
    "t3": 3645.0,
    "id": 28613,
    "ts": 1796218869.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "against",
-   "relayed": false
+   "relayed": false,
+   "passed": 3,
+   "r": 1.28,
+   "pips": 250
   }
  ],
- "last_id": 28616,
+ "last_id": 28621,
  "verdict": null
 }
