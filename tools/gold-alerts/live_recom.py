@@ -112,6 +112,8 @@ def breakout(b, i, E, n=12):
     return None
 
 
+# GOLD ONLY (user, 2026-12-02: "no more oil no nvda, i didnt like the loss rate of it, only gold from now on"; oil 13 calls -1.72R, NVDA 3 calls -1.51R)
+PAUSED = {"CL=F", "NVDA"}
 RULE = {"GC=F": fade, "CL=F": breakout, "NVDA": signal}  # first hand-picked rules (kept for the record)
 
 
@@ -178,6 +180,8 @@ def run(post=True):
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     now = datetime.now(timezone.utc).timestamp()
     for sym, (tag, name, icon, _) in SYMS.items():
+        if sym in PAUSED:
+            continue
         if sym == "CL=F":  # oil reads the desk's real-time bars (2026-11-26); gold and NVDA are unchanged here
             import desk
             b = desk.bars(sym)

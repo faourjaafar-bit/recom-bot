@@ -37,6 +37,8 @@ import gold_alerts as ga
 import recom_track
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# GOLD ONLY (user, 2026-12-02: "no more oil no nvda, i didnt like the loss rate of it, only gold from now on"; oil 13 calls -1.72R, NVDA 3 calls -1.51R) -- no NEW orders; an open one is still managed
+PAUSED = {"CL=F", "NVDA"}
 MARKET = {"GC=F": "XAUUSDT", "CL=F": "CLUSDT", "NVDA": "NVDAUSDT"}
 DEMO_URL, LIVE_URL = "https://api-demo.bybit.com", "https://api.bybit.com"
 
@@ -197,7 +199,7 @@ def run(place=True):
             report["actions"].append(f"{tag}: daily loss limit hit, no new orders today")
         else:
             for key, t in calls.items():
-                if key in state or t["sym"] not in MARKET:
+                if key in state or t["sym"] not in MARKET or t["sym"] in PAUSED:
                     continue
                 sym = MARKET[t["sym"]]
                 if account_live:

@@ -56,7 +56,8 @@ def in_cooldown(sym, now):
     last = max(done, key=lambda t: t["closed"])
     return last.get("r", 0) < 0 and now - last["closed"] < COOLDOWN_MIN * 60
 
-PAUSED = {"NVDA"}  # user, 2026-11-27 ("Yes, switch"): 1 win in 3 calls and unreliable open prices
+# GOLD ONLY (user, 2026-12-02: "no more oil no nvda, i didnt like the loss rate of it, only gold from now on"; oil 13 calls -1.72R, NVDA 3 calls -1.51R)
+PAUSED = {"NVDA", "CL=F"}  # user, 2026-11-27 ("Yes, switch"): 1 win in 3 calls and unreliable open prices
 COMMOD = {"GC=F": ("GOLD", "XAUUSD", "🥇"), "CL=F": ("OIL", "USOIL", "🛢️"), "NVDA": ("NVDA", "NVDA", "🟩🧠🎮")}  # @@ = gold + oil (user, 2026-11-23)
 
 

@@ -32,7 +32,8 @@ import tvbars
 HERE = os.path.dirname(os.path.abspath(__file__))
 SENT = os.path.join(HERE, "cache", "chart_read.json")
 ODDS = os.path.join(HERE, "cache", "level_odds_table.json")
-MKTS = (("gold", "🥇 الذهب GOLD", "OANDA:XAUUSD", 1), ("oil", "🛢 النفط OIL", "FX:USOIL", 2))
+# GOLD ONLY (user, 2026-12-02: "no more oil no nvda, i didnt like the loss rate of it, only gold from now on"; oil 13 calls -1.72R, NVDA 3 calls -1.51R)
+MKTS = (("gold", "🥇 الذهب GOLD", "OANDA:XAUUSD", 1),)
 IST = timezone(timedelta(hours=3))
 TRADING = "@java_trading"  # public channel username: works in the cloud without another secret
 
