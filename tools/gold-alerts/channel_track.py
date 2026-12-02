@@ -30,7 +30,7 @@ TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "X
 # scored only: their calls never close or touch our java_recomm calls (user, 2026-12-02: "go trials and back testing 1 month";
 # month backtest at their price (filled on touch): 66 calls, 83% wins, +0.06R, first half -0.2R; entering at the real price
 # when posted: +0.12R on 5-min bars but -0.02R on 1-min (last 10 days). Below the +0.08R gate, not trusted yet)
-SCORE_ONLY = {"StarTrading_Academy48"}
+SCORE_ONLY = {"StarTrading_Academy48", "mmsignalsfx"}
 
 
 def trial_file(name):
@@ -40,7 +40,9 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # Mahmoud Gold FX (user, 2026-11-30: "mahmoud recom should be taken in @@ from now on"; earlier "when it hits 2/7 go
 # and dont ask me"): 2/7, no second opinion, managed with the claim rule (take profit at each TP, stop to entry at TP1).
 # Gold VIP Signals (user, 2026-11-30: "4/7 is accepted always", then "yes, post them"): 4/7, no second opinion, claim rule.
-RELAY = {"mmsignalsfx": (NEED, True, "GOLDMM", None), "MahmoudGoldFX": (2, False, "GOLDMAH", "claim"),
+# Market Makers (mmsignalsfx) REMOVED from the relay (user, 2026-12-02: "Yes, stop it"): month test -0.09R a call,
+# last 10 days -0.61R. Still scored on its trial, score-only (it no longer closes our calls either).
+RELAY = {"MahmoudGoldFX": (2, False, "GOLDMAH", "claim"),
          "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
