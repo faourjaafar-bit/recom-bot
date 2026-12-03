@@ -48,7 +48,7 @@ SCORE_ONLY = {"mmsignalsfx"}
 # own targets lose), Mahmoud keeps TP1-TP3 claim (quick exits cut his money).
 # user 2026-12-03 "take tp1 and 2": half at TP1 + stop to entry, the rest at TP2 (test: fewer wins than TP1-only)
 EXIT = {"StarTrading_Academy48": ("tp12", None), "XAUUSD_Signals": ("tp12", None), "Gold_Vip_Signanlas": ("tp12", None), "jamesgoldmaster": ("claim", 3.0)}
-TREND_BARS, OPP_SECONDS = 48, 3600
+TREND_BARS, OPP_SECONDS = 12, 3600  # 1-hour EMA (user, 2026-12-03: "i dont want the block any more for 4h i want max 1 hr")
 # (2026-12-03 evening, user: "fix it if its beneficial") the 4h-trend block is NOT applied to these: month test, claim exit,
 # Mahmoud with the trend -0.06R vs against +0.06R (2 weeks +0.21 vs +0.39), VIP -0.24R vs -0.04R (2 weeks -0.08 vs +0.17).
 # On 12-03 it blocked Mahmoud 08:27 (+1.05R) and 12:10 (+0.64R). It stays for James (+0.30R with vs -0.19R against) and Star.
@@ -56,14 +56,14 @@ TREND_FREE = {"MahmoudGoldFX", "Gold_Vip_Signanlas"}
 
 
 def trend_ok(side):
-    """(ok, text): the last closed 5-min close is on the call's side of the ~4-hour EMA (48 x 5-min) on spot gold."""
+    """(ok, text): the last closed 5-min close is on the call's side of the 1-hour EMA (12 x 5-min) on spot gold."""
     import tvbars
     b = tvbars.bars("OANDA:XAUUSD", "5", 600, timeout=30)[:-1]  # closed bars only
     e, a = b[0]["c"], 2 / (TREND_BARS + 1)
     for x in b:
         e += a * (x["c"] - e)
     d = 1 if side == "buy" else -1
-    return (b[-1]["c"] - e) * d > 0, f"gold {b[-1]['c']:.1f} vs 4h EMA {e:.1f}"
+    return (b[-1]["c"] - e) * d > 0, f"gold {b[-1]['c']:.1f} vs 1h EMA {e:.1f}"
 
 
 def opposite_before(side, ts, skip):
@@ -151,13 +151,13 @@ def relay(c, name=NAME):
         if (spot - c["stop"]) * d <= 0:
             hard.append("price already beyond the stop")
     tr_ok = None
-    try:  # WIN-% METHODS (2026-12-03): with the 4h trend and no opposite call in the hour before, or not posted
+    try:  # WIN-% METHODS (2026-12-03): with the 1h trend and no opposite call in the hour before, or not posted
         tr_ok, tr_txt = trend_ok(side)
         if not tr_ok and name not in TREND_FREE:
-            hard.append(f"against the 4h trend ({tr_txt})")
+            hard.append(f"against the 1h trend ({tr_txt})")
     except Exception as e:
         if name not in TREND_FREE:
-            hard.append(f"4h trend unreadable ({e})")
+            hard.append(f"1h trend unreadable ({e})")
     opp = opposite_before(side, c["ts"], name)
     if opp:
         hard.append("opposite call in the last hour from " + ", ".join(opp))
@@ -226,7 +226,7 @@ def relay(c, name=NAME):
                  "\n💰 TP²: أغلق الباقي · close the rest at TP²")
     if quick:
         text += f"\n\n💰 +${quick:g} (+{quick * 10:.0f} نقطة pips): أغلق الصفقة كاملة · close the WHOLE trade at +${quick:g}"
-    text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7" + (" · 📈 مع الاتجاه with the 4h trend" if tr_ok else "")
+    text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7" + (" · 📈 مع الاتجاه with the 1h trend" if tr_ok else "")
     if c.get("order") != "stop":  # ONE MINUTE for slow subscribers (user, 2026-12-03: "subscribers are slow ... give them
         # 1 minute"): the worst price still worth taking for a minute after the post; past it, skip the trade
         text += recom_track.one_minute(plan)
