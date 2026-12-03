@@ -229,10 +229,13 @@
    "t3": 3650.0,
    "id": 28626,
    "ts": 1796263479.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": false
+   "relayed": false,
+   "passed": 2,
+   "r": 0.55,
+   "pips": 0
   }
  ],
  "last_id": 28631,
