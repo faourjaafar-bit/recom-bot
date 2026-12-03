@@ -1,6 +1,25 @@
 {
  "started": 1796281891.6540532,
- "calls": [],
- "last_id": 43877,
+ "calls": [
+  {
+   "side": "buy",
+   "entry": 3650.0,
+   "stop": 3640.0,
+   "order": "now",
+   "tps": [
+    3660.0,
+    3670.0
+   ],
+   "t1": 3660.0,
+   "t2": 3670.0,
+   "id": 43879,
+   "ts": 1796287021.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "flat",
+   "relayed": false
+  }
+ ],
+ "last_id": 43879,
  "verdict": null
 }
