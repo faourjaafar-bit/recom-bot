@@ -30,7 +30,9 @@ TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "X
 # scored only: their calls never close or touch our java_recomm calls (user, 2026-12-02: "go trials and back testing 1 month";
 # month backtest at their price (filled on touch): 66 calls, 83% wins, +0.06R, first half -0.2R; entering at the real price
 # when posted: +0.12R on 5-min bars but -0.02R on 1-min (last 10 days). Below the +0.08R gate, not trusted yet)
-SCORE_ONLY = {"StarTrading_Academy48", "mmsignalsfx"}
+# (user, 2026-12-03: "mahmoud gold signal and all telegram is accepted to restart fast trades and so fast calls on java
+# recom") -> no channel is score-only any more: every channel's call is relayed and its opposite call closes ours.
+SCORE_ONLY = set()
 
 
 def trial_file(name):
@@ -42,8 +44,14 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # Gold VIP Signals (user, 2026-11-30: "4/7 is accepted always", then "yes, post them"): 4/7, no second opinion, claim rule.
 # Market Makers (mmsignalsfx) REMOVED from the relay (user, 2026-12-02: "Yes, stop it"): month test -0.09R a call,
 # last 10 days -0.61R. Still scored on its trial, score-only (it no longer closes our calls either).
-RELAY = {"MahmoudGoldFX": (2, False, "GOLDMAH", "claim"),
-         "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim")}
+# ALL CHANNELS ACCEPTED (user, 2026-12-03, see SCORE_ONLY): 0 checks needed, every tradable call is posted at once
+# (the 7 checks are still shown to the owner). Only a call that cannot be traded (no live price, already at TP1, already
+# beyond the stop, found more than 20 min late) is skipped. Breakout (stop) orders are relayed too, as pending orders.
+RELAY = {"MahmoudGoldFX": (0, False, "GOLDMAH", "claim"),
+         "Gold_Vip_Signanlas": (0, False, "GOLDVIP", "claim"),
+         "mmsignalsfx": (0, False, "GOLDMM", "claim"),
+         "XAUUSD_Signals": (0, False, "GOLDXS", "claim"),
+         "StarTrading_Academy48": (0, False, "GOLDSTAR", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 
@@ -97,6 +105,8 @@ def relay(c, name=NAME):
             hard.append("price already at TP1")
         if (spot - c["stop"]) * d <= 0:
             hard.append("price already beyond the stop")
+    if time.time() - c["ts"] > 20 * 60:
+        hard.append("found more than 20 min after the post")
     past = (c["entry"] - spot) * d if spot else 0  # >0: price already moved our way past the entry
     op = recom_track.load(recom_track.OPEN, {})
     dk = desk.decide(sym)
@@ -156,7 +166,8 @@ def relay(c, name=NAME):
     if ok:
         # a "NOW" call is a market order: open at once, like the source and the trial score it (2026-12-01: Mahmoud's
         # BUY NOW 3641 hit TP1 but sat as "pending" and was posted as "cancelled, not filled")
-        inside = c.get("order") == "now" or abs(spot - c["entry"]) <= 0.15 * risk
+        # a breakout (stop) order stays pending until price reaches its entry (2026-12-03: stop orders are relayed now)
+        inside = c.get("order") == "now" or (c.get("order") != "stop" and abs(spot - c["entry"]) <= 0.15 * risk)
         recom_track.add({"key": key, "plan": plan, "market": inside, "hold": 8 * 3600, "kind": "relay", "msg": ok,
                          "win_at": 3, "ysym": sym, "valid_ts": time.time() + 4 * 3600, "size": dk.get("size", 1.0),
                          "manage": rule})
@@ -274,7 +285,7 @@ def check(name=NAME):
                    f"SL {c['stop']:.1f} TP {tps}: " + ("checking it through the JAVA filter" if name in RELAY else "trial only, not posted"))
             if c.get("order") != "stop" and name not in SCORE_ONLY:  # a live call the other way closes our open gold call at once (2026-12-02)
                 opposite_now(c, label)
-            if name in RELAY and c.get("order") != "stop":  # breakout orders are not relayed
+            if name in RELAY:  # every call, breakout (stop) orders included (user, 2026-12-03)
                 try:  # the user wants the filtered calls in java_recomm now (2026-11-24); the trial score keeps running
                     c["relayed"] = bool(relay(c, name))
                 except Exception as e:
