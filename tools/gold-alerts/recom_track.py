@@ -268,7 +268,7 @@ def manage(t):
     # A call keeps the rule it was POSTED with (t["manage"], set in add()). On 2026-11-27 the gold rule changed from
     # stop-to-entry to hold while BUY 3635.3 was open: the channel had said "stop moved to entry: no loss now", then got
     # TP1 a second time and "SL -80 pips" (user: "why did you write stop loss after congrats, are you stupid?").
-    if t.get("manage") in ("hold", "lock", "lock25", "lock50", "be", "claim", "tp1"):
+    if t.get("manage") in ("hold", "lock", "lock25", "lock50", "be", "claim", "tp1", "tp12"):
         return t["manage"]
     return "be" if t.get("kind") == "relay" else MANAGE.get(t.get("sym"), "be")
 
@@ -279,7 +279,7 @@ def live_stop(t):
         return t["t1"] if n >= 2 else t["entry"] if n >= 1 else t["stop"]
     if m in ("lock", "lock25", "lock50"):
         return t["t1"] if n >= 2 else t["stop"]
-    if m == "be":
+    if m in ("be", "tp12"):
         return t["entry"] if n >= 1 else t["stop"]
     return t["stop"]
 
@@ -324,6 +324,9 @@ def step(t, bars, margin=1800):
         if manage(t) == "tp1" and t["passed"] >= 1:  # whole trade closed at TP1 (win-% method, 2026-12-03)
             t["status"], t["exit"], t["tp1_close"] = "win", t["t1"], True
             return
+        if manage(t) == "tp12" and t["passed"] >= 2:  # half at TP1, the rest at TP2 (user, 2026-12-03: "take tp1 and 2")
+            t["status"], t["exit"], t["tp12_close"] = "win", t["t2"], True
+            return
         if t["passed"] >= 3:
             t["status"], t["exit"] = "win", t["t3"]
             return
@@ -352,6 +355,9 @@ def realized_r(t, to):
         return r_of(t, to)
     if manage(t) == "tp1":  # the whole trade closes at TP1 (2026-12-03)
         return r_of(t, t["t1"]) if t.get("passed", 0) >= 1 else r_of(t, to)
+    if manage(t) == "tp12":  # half closes at TP1 (stop to entry), the other half at TP2 (2026-12-03)
+        n = t.get("passed", 0)
+        return r_of(t, to) if not n else 0.5 * r_of(t, t["t1"]) + 0.5 * r_of(t, t["t2"] if n >= 2 else to)
     n = min(t.get("passed", 0), 3)
     if not n:
         return r_of(t, to)
@@ -732,6 +738,17 @@ def short(t, before):
             out.append(f"TP{SUP[1]} {f(t['t1'])}🔥💥❤️ {move(t, 'en', t['t1']).split(' (')[0]}\n"
                        f"🏁 أُغلقت الصفقة كاملة عند TP¹ · whole trade closed at TP¹: {realized_r(t, t['t1']):+.2f}R\n"
                        "🎉 مبروك Congrats! صفقة رابحة")
+            break
+        if m == "tp12":  # half at TP1 + stop to entry, the rest at TP2
+            if i == 1:
+                out.append(f"TP{SUP[1]} {f(t['t1'])}🔥💥❤️ {move(t, 'en', t['t1']).split(' (')[0]}\n"
+                           f"💰 خذ الربح: أغلق نصف الصفقة الآن · take profit: close HALF the trade now\n"
+                           f"🔒 الوقف إلى الدخول {f(t['entry'])} · stop moved to entry: this call can no longer lose\n"
+                           f"➡️ الهدف التالي · next TP{SUP[2]} {f(t['t2'])}")
+                continue
+            out.append(f"TP{SUP[2]} {f(t['t2'])}🔥💥❤️ {move(t, 'en', t['t2']).split(' (')[0]}\n"
+                       f"🏁 أُغلق باقي الصفقة عند TP² · rest of the trade closed at TP²: {realized_r(t, t['t2']):+.2f}R\n"
+                       "🏆🥳 مبروك Congrats! صفقة رابحة")
             break
         # "Congrats" only once the call can no longer lose (user, 2026-11-27): the last target, a stop already at the
         # entry, or profit locked at TP1. A target passed while the full stop is still live gets a plain note.

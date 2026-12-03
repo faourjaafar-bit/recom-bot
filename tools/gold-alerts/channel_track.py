@@ -46,7 +46,8 @@ SCORE_ONLY = {"mmsignalsfx"}
 # before. 2 weeks: 83-89% wins, +0.25 to +0.29R; month: 82 calls, 74%, +0.12R, both halves >= 0. Exit per channel:
 # close the WHOLE trade at TP1 (Star 88% month / 92% 2 weeks; XAUUSD_Signals), James closed at +$3 (80% month, his
 # own targets lose), Mahmoud keeps TP1-TP3 claim (quick exits cut his money).
-EXIT = {"StarTrading_Academy48": ("tp1", None), "XAUUSD_Signals": ("tp1", None), "Gold_Vip_Signanlas": ("tp1", None), "jamesgoldmaster": ("claim", 3.0)}
+# user 2026-12-03 "take tp1 and 2": half at TP1 + stop to entry, the rest at TP2 (test: fewer wins than TP1-only)
+EXIT = {"StarTrading_Academy48": ("tp12", None), "XAUUSD_Signals": ("tp12", None), "Gold_Vip_Signanlas": ("tp12", None), "jamesgoldmaster": ("claim", 3.0)}
 TREND_BARS, OPP_SECONDS = 48, 3600
 
 
@@ -214,6 +215,9 @@ def relay(c, name=NAME):
     text = recom_track.card_text(plan, "XAUUSD", True, "🥇", claim=rule == "claim" and not quick)
     if rule == "tp1":
         text += "\n\n💰 TP¹: أغلق الصفقة كاملة · close the WHOLE trade at TP¹"
+    if rule == "tp12":
+        text += ("\n\n💰 TP¹: أغلق نصف الصفقة والوقف إلى الدخول · close HALF at TP¹, stop to entry"
+                 "\n💰 TP²: أغلق الباقي · close the rest at TP²")
     if quick:
         text += f"\n\n💰 +${quick:g} (+{quick * 10:.0f} نقطة pips): أغلق الصفقة كاملة · close the WHOLE trade at +${quick:g}"
     text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7 · 📈 مع الاتجاه with the 4h trend"
