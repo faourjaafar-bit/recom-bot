@@ -153,14 +153,10 @@ def relay(c, name=NAME):
     tr_ok = None
     try:  # WIN-% METHODS (2026-12-03): with the 1h trend and no opposite call in the hour before, or not posted
         tr_ok, tr_txt = trend_ok(side)
-        if not tr_ok and name not in TREND_FREE:
-            hard.append(f"against the 1h trend ({tr_txt})")
-    except Exception as e:
-        if name not in TREND_FREE:
-            hard.append(f"1h trend unreadable ({e})")
-    opp = opposite_before(side, c["ts"], name)
-    if opp:
-        hard.append("opposite call in the last hour from " + ", ".join(opp))
+        # (2026-12-03 20:20, user: "stop this bull shit hours and we need to start working again") the trend block and the
+        # opposite-call-in-the-last-hour block are REMOVED for every channel; the trend is only shown on the card.
+    except Exception:
+        pass
     if time.time() - c["ts"] > 20 * 60:
         hard.append("found more than 20 min after the post")
     past = (c["entry"] - spot) * d if spot else 0  # >0: price already moved our way past the entry
