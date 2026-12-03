@@ -25,9 +25,10 @@ NAME, GOAL, GATE = "mmsignalsfx", 30, 0.05
 # the others are scored only (user, 2026-11-25: "add to trial" for XAUUSD_Signals, backtest +0.08R over 39 calls)
 # Mahmoud Gold FX is the PRIORITY channel (user, 2026-11-26: "close follow up on him ... keep it priority"): checked first,
 # scored only (nothing of his goes to java_recomm), every call and result goes to the owner's bot chat.
-# James Gold Master (user, 2026-12-03: "James Gold Master priority in calls 4/7"): checked FIRST every minute, relayed at 4/7.
+# James Gold Master (user, 2026-12-03: "James Gold Master priority in calls 4/7"): relayed at 4/7, checked SECOND
+# (user, same day: "mahmoud is no 1 then james and others").
 # His month backtest FAILED the gate (74 calls, -0.06R, PF 0.87; claims 90% wins, real ~47%): relayed on the user's word.
-TRIALS = {"jamesgoldmaster": "James Gold Master", "MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "XAUUSD_Signals": "XAUUSD_Signals",
+TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "jamesgoldmaster": "James Gold Master", "mmsignalsfx": "Market Makers", "XAUUSD_Signals": "XAUUSD_Signals",
           "Gold_Vip_Signanlas": "Gold VIP Signals", "StarTrading_Academy48": "Star Trading"}
 # scored only: their calls never close or touch our java_recomm calls (user, 2026-12-02: "go trials and back testing 1 month";
 # month backtest at their price (filled on touch): 66 calls, 83% wins, +0.06R, first half -0.2R; entering at the real price
@@ -53,8 +54,8 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # and our candle analysis, and news follow up"; check 4 holds the release/news veto, check 5 the headline, and the
 # 15-min candle read is shown on every relay). Only a call that cannot be traded (no live price, already at TP1, already
 # beyond the stop, found more than 20 min late) is skipped. Breakout (stop) orders are relayed too, as pending orders.
-RELAY = {"jamesgoldmaster": (NEED, False, "GOLDJAMES", "claim"),
-         "MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
+RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
+         "jamesgoldmaster": (NEED, False, "GOLDJAMES", "claim"),
          "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim"),
          "XAUUSD_Signals": (NEED, False, "GOLDXS", "claim"),
          "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim")}
