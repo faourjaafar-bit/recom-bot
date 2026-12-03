@@ -330,11 +330,18 @@ def run(place=True):
         # 3) NEW calls
         day_lim = lim["max_daily_loss_pct_of_equity"] if account_live else \
             lim.get("demo_max_daily_loss_pct_of_equity", lim["max_daily_loss_pct_of_equity"])  # demo 10% (user, 2026-12-03)
-        if eq - state["_day_start"] <= -day_lim / 100 * state["_day_start"]:
-            report["actions"].append(f"{tag}: daily loss limit hit, no new orders today")
-        else:
+        stopped = eq - state["_day_start"] <= -day_lim / 100 * state["_day_start"]
+        if stopped:
+            report["actions"].append(f"{tag}: daily loss limit hit, only 6/7+ agent calls today" if not account_live
+                                     else f"{tag}: daily loss limit hit, no new orders today")
+        if not stopped or not account_live:
             for key, t in calls.items():
                 if key in state or t["sym"] not in MARKET or t["sym"] in PAUSED:
+                    continue
+                # BOUNCE BACK (user, 2026-12-03: "no limits stopping us from bouncing back ... 6/7 agent calls"): on the
+                # DEMO a call that passed 6+ of the 7 agent checks still trades after the daily stop, at the normal 1%
+                # size (never sized up to win the loss back). LIVE keeps the daily stop for every call.
+                if stopped and (t.get("score") or 0) < 6:
                     continue
                 if t.get("status") == "pending":
                     continue  # a limit call the price has not reached yet: traded when the channel marks it filled

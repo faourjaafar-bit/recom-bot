@@ -134,6 +134,8 @@ def add(sig):
                       "msg": sig.get("msg"), "win_at": sig.get("win_at") or sig["plan"].get("win_at", 3),
                       "close_by": sig["plan"].get("close_by")}  # Telegram id of the card: results are sent as replies to it
     op[sig["key"]]["manage"] = sig.get("manage") or manage(op[sig["key"]])  # fixed for the life of the call
+    if sig.get("score") is not None:  # agent checks passed (x/7) for relays: 6/7+ may trade past the DEMO daily stop
+        op[sig["key"]]["score"] = sig["score"]
     json.dump(op, open(OPEN, "w"), indent=1)
 
 
