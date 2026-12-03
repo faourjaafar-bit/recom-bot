@@ -1,26 +1,4 @@
 {
- "GOLDPLAN|3561|1796245582": {
-  "sym": "GC=F",
-  "gold": true,
-  "side": "sell",
-  "entry": 3560.56650970459,
-  "stop": 3585.097744445801,
-  "t1": 3536.035274963379,
-  "t2": 3511.504040222168,
-  "t3": 3486.972805480957,
-  "posted": 1796245582.721271,
-  "valid": 1796335200.0,
-  "filled": null,
-  "passed": 0,
-  "status": "pending",
-  "hold": null,
-  "kind": "plan",
-  "size": 1.0,
-  "msg": 1281,
-  "win_at": 3,
-  "close_by": 1796335200.0,
-  "manage": "claim"
- },
  "GOLDJAVA|3664.5|12030801": {
   "sym": "GC=F",
   "gold": true,
