@@ -328,7 +328,9 @@ def run(place=True):
                     if st.get("msg"):
                         tg_owner(f"⌛ انتهت المهلة، لم يُنفَّذ\n⌛ Expired, NOT placed ({key})", edit=st["msg"])
         # 3) NEW calls
-        if eq - state["_day_start"] <= -lim["max_daily_loss_pct_of_equity"] / 100 * state["_day_start"]:
+        day_lim = lim["max_daily_loss_pct_of_equity"] if account_live else \
+            lim.get("demo_max_daily_loss_pct_of_equity", lim["max_daily_loss_pct_of_equity"])  # demo 10% (user, 2026-12-03)
+        if eq - state["_day_start"] <= -day_lim / 100 * state["_day_start"]:
             report["actions"].append(f"{tag}: daily loss limit hit, no new orders today")
         else:
             for key, t in calls.items():
@@ -346,6 +348,8 @@ def run(place=True):
                         state[key] = {"status": "skipped", "why": why}
                         continue
                 built, why = build(t, eq, lim, account_live, pos)
+                if why in ("position already open", "max open positions reached") and not account_live:
+                    continue  # demo: retry next minute (the old trade may close on a flip) until the 10-min window ends (2026-12-03)
                 if why:
                     state[key] = {"status": "skipped", "why": why}
                     continue

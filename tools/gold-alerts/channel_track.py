@@ -44,14 +44,16 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # Gold VIP Signals (user, 2026-11-30: "4/7 is accepted always", then "yes, post them"): 4/7, no second opinion, claim rule.
 # Market Makers (mmsignalsfx) REMOVED from the relay (user, 2026-12-02: "Yes, stop it"): month test -0.09R a call,
 # last 10 days -0.61R. Still scored on its trial, score-only (it no longer closes our calls either).
-# ALL CHANNELS ACCEPTED (user, 2026-12-03, see SCORE_ONLY): 0 checks needed, every tradable call is posted at once
-# (the 7 checks are still shown to the owner). Only a call that cannot be traded (no live price, already at TP1, already
+# ALL CHANNELS ACCEPTED as sources (user, 2026-12-03, see SCORE_ONLY), each call checked every minute and posted only
+# when 4 of the 7 agent checks pass (user, same day, moving to live: "responsible in our trades based on 4/7 of our agents,
+# and our candle analysis, and news follow up"; check 4 holds the release/news veto, check 5 the headline, and the
+# 15-min candle read is shown on every relay). Only a call that cannot be traded (no live price, already at TP1, already
 # beyond the stop, found more than 20 min late) is skipped. Breakout (stop) orders are relayed too, as pending orders.
-RELAY = {"MahmoudGoldFX": (0, False, "GOLDMAH", "claim"),
-         "Gold_Vip_Signanlas": (0, False, "GOLDVIP", "claim"),
-         "mmsignalsfx": (0, False, "GOLDMM", "claim"),
-         "XAUUSD_Signals": (0, False, "GOLDXS", "claim"),
-         "StarTrading_Academy48": (0, False, "GOLDSTAR", "claim")}
+RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
+         "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim"),
+         "mmsignalsfx": (NEED, False, "GOLDMM", "claim"),
+         "XAUUSD_Signals": (NEED, False, "GOLDXS", "claim"),
+         "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 
@@ -144,6 +146,11 @@ def relay(c, name=NAME):
     else:
         lines += "\n✅ same idea from: " + ", ".join(who)
     lines += star_note(side, c["ts"])
+    try:  # our 15-min candle read on every relay (shown, not a gate: a month test found no edge in blocking on it)
+        cv, ctxt = recom_track.candle15(sym, side)
+        lines += f"\n🕯 candle: {cv} · {ctxt}"
+    except Exception as e:
+        ga.log(f"relay candle read failed: {e}")
     if hard or score < need:
         notify(f"📡 {label} {side.upper()} @{c['entry']:.1f} NOT posted: {score}/7"
                + (" · cannot be traded: " + ", ".join(hard) if hard else f" (needs {need})") + "\n" + lines)
