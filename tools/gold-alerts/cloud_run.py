@@ -124,26 +124,30 @@ def channels():
 def main():
     t0 = time.time()
     pull()
-    n = 0
+    n, candle = 0, None
     while time.time() - t0 < RUN_SECONDS:
-        if n % 5 == 0:
+        if int(time.time() // 300) != candle:  # CALLS FIRST, within a minute of each 5-min candle close (user, 2026-12-03:
+            # "take yourself faster in plans, 1 minute"). They used to run on a 5-min timer counted from the job start,
+            # up to ~5 min after the close, and JAVA's call ran last, behind the slow paper tests.
+            candle = int(time.time() // 300)
             step("recom_now.py", "send")
             push()  # a new call reaches the Mac's demo robot at once, not after the slower steps below (2026-11-30)
-            channels()
+            step("lead_paper.py", "run")  # JAVA's own candle-read calls (GOLDJAVA) to java_recomm
+            push()
             step("live_recom.py", "run")
             push()
             channels()
+        if n % 5 == 0:
             step("nyopen_paper.py", "run")
             step("paper_rules.py", "run")  # VWAP (oil) + VALUE (gold, oil) paper test, owner only
             channels()
             step("chart_read.py", "send")  # 30-min candle & level read to java_recomm, once per closed candle
             step("reader.py", "run")  # 7-check reader: owner-only paper test to 12-25
             channels()
-            step("lead_paper.py", "run")  # JAVA's own candle-read leader, owner-only paper test 12-02..12-16
             step("zone4h.py", "send")  # my own Akl-style 4H plan to java_trading, only when the plan changes (2026-12-02)
             push()
         n += 1
-        time.sleep(max(0, 60 - (time.time() - t0) % 60))
+        time.sleep(max(0, min(60 - (time.time() - t0) % 60, 300 - time.time() % 300 + 5)))  # wake 5 s after a 5-min close
         step("recom_track.py", "watch")
         push()
     next_run()

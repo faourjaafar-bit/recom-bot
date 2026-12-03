@@ -220,7 +220,7 @@ def run(post=True):
         d = 1 if s["side"] == "buy" else -1
         import breed
         plan = breed.plan(sym, s["side"], s["entry"], abs(s["entry"] - s["stop"]), s.get("gene"))  # that bot's own levels
-        text = recom_track.card_text(plan, name, sym == "GC=F", icon)
+        text = recom_track.card_text(plan, name, sym == "GC=F", icon) + recom_track.one_minute(plan, sym == "GC=F")
         if not post or not chan:
             print(text)
             continue

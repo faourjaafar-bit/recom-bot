@@ -32,7 +32,7 @@ def build():
     end = recom_track.market_close("GC=F", time.time() + 2 * 3600)  # the NEXT gold session's close
     plan.update({"win_at": 3, "close_by": end, "close_why": "market"})
     head = "📋 خطة الجلسة القادمة · Next session plan\n⏳ أمر معلّق Pending order · يُفعَّل عند الدخول / activates at the entry\n\n"
-    return plan, head + recom_track.card_text(plan, "XAUUSD", True)
+    return plan, head + recom_track.card_text(plan, "XAUUSD", True) + recom_track.one_minute(plan, pending=True)
 
 
 def send():

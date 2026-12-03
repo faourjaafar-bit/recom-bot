@@ -696,6 +696,21 @@ def ist(ts):
     return t.strftime("%H:%M") if today is None or t.date() == today else t.strftime("%a %H:%M")
 
 
+def one_minute(plan, gold=True, pending=False):
+    """ONE MINUTE for slow subscribers (user, 2026-12-03: "subscribers are slow, cannot click fast like you, give them
+    1 minute"; "take yourself faster in plans, 1 minute"): the worst price still worth taking for a minute, about 0.15R
+    past the entry ($0.5-$1.5 on gold); past it, skip the trade instead of chasing."""
+    d = 1 if plan["side"] == "buy" else -1
+    risk = abs(plan["entry"] - plan["stop"])
+    room = max(0.5, min(1.5, 0.15 * risk)) if gold else 0.15 * risk
+    worst = plan["entry"] + d * room
+    w = f"{worst:.1f}" if gold else f"{worst:.2f}"
+    if pending:
+        return (f"\n⏳ عند وصول السعر للدخول أمامك دقيقة حتى سعر {w} وبعده لا تدخل"
+                f"\n⏳ When price reaches the entry, you have 1 minute, up to {w}; past that price, skip it")
+    return f"\n⏳ أمامك دقيقة للدخول حتى سعر {w} وبعده لا تدخل\n⏳ You have 1 minute to enter, up to {w}; past that price, skip it"
+
+
 def card_text(plan, sym, gold, icon=None, claim=True):
     """java_recomm card in the user's sample layout:
     🥇BUY 📍XAUUSD @3530.4 / ✔️TP¹ / ✔️TP² / ✔️TP³ / 😮SL. One EXACT entry, no range (user, 2026-11-23)."""

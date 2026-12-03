@@ -229,10 +229,7 @@ def relay(c, name=NAME):
     text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7" + (" · 📈 مع الاتجاه with the 4h trend" if tr_ok else "")
     if c.get("order") != "stop":  # ONE MINUTE for slow subscribers (user, 2026-12-03: "subscribers are slow ... give them
         # 1 minute"): the worst price still worth taking for a minute after the post; past it, skip the trade
-        room = round(max(0.5, min(1.5, 0.15 * risk)), 1)
-        worst = plan["entry"] + d * room
-        text += (f"\n⏳ أمامك دقيقة للدخول حتى سعر {worst:.1f} وبعده لا تدخل"
-                 f"\n⏳ You have 1 minute to enter, up to {worst:.1f}; past that price, skip it")
+        text += recom_track.one_minute(plan)
     if c.get("sl_typo"):
         text += "\n🛡 الوقف مصحَّح (خطأ مطبعي في المصدر) · Stop corrected from the source's typo"
     if c.get("auto_sl"):

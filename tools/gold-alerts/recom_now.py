@@ -211,6 +211,8 @@ def main():
         recom.chart(c["bars"], c["plan"], c["title"], path, c["n"])
         news = c["news"]
         text = card(c, news)
+        if c["key"].startswith(("GOLD", "OIL")):  # one minute for slow subscribers (2026-12-03)
+            text += recom_track.one_minute(c["plan"], c["gold"])
         if mode == "send" and chan:
             dest = chan if c["key"].startswith(("GOLD", "OIL")) else recom_track.TRADING  # stocks: java_trading
             ok = send_card(dest, path, text)  # java_recomm = gold / oil calls only

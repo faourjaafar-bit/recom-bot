@@ -80,6 +80,7 @@ def post_call(t, p, atr):
     text = (recom_track.card_text(plan, "XAUUSD", True, "🥇")
             + f"\n🧠 المصدر: قراءة JAVA للشموع (4 ساعات {'صاعد' if d > 0 else 'هابط'} + ارتداد 15د عن EMA20)"
             + f"\n🧠 Source: JAVA candle read (4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f} + 15m pullback to EMA20 closed back)")
+    text += recom_track.one_minute(plan)
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     ok = recom_now.send_card(chan, path, text)
     if ok:
