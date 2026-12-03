@@ -37,16 +37,16 @@ TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "jamesgoldmaster": "James Gold Mas
 # recom") -> no channel is score-only any more: every channel's call is relayed and its opposite call closes ours.
 # Market Makers back OUT (user, 2026-12-03: "Yes, remove it"): month re-check -0.06R, PF 0.84, second half -0.30R,
 # last 10 days -0.67R; brags "#TeamMM" calls never posted publicly. Scored only, never relayed, never closes our calls.
-SCORE_ONLY = {"mmsignalsfx", "Gold_Vip_Signanlas"}
-# Gold VIP OUT of the relay (user, 2026-12-03, "Yes, build it" on the council plan): negative over the month with every
-# exit (-0.04 to -0.08R, 64 calls). Scored only.
+SCORE_ONLY = {"mmsignalsfx"}
+# Gold VIP BACK in the relay (user, 2026-12-03: "gold vip is good"), closed at TP1: last 2 weeks 87% wins +0.12R that
+# way; the full month was negative with every exit (-0.04 to -0.08R, 64 calls), so watch it.
 # WIN-% METHODS (user, 2026-12-03: "win percentage is the most priority for 2 weeks backtesting", then "Yes, build it").
 # Grid over 6 channels, honest fills: relay ONLY when (a) the call goes with the 4-hour trend (last closed 5-min close on
 # its side of a 48-bar EMA of 5-min closes) and (b) no other tracked channel called the opposite side in the hour
 # before. 2 weeks: 83-89% wins, +0.25 to +0.29R; month: 82 calls, 74%, +0.12R, both halves >= 0. Exit per channel:
 # close the WHOLE trade at TP1 (Star 88% month / 92% 2 weeks; XAUUSD_Signals), James closed at +$3 (80% month, his
 # own targets lose), Mahmoud keeps TP1-TP3 claim (quick exits cut his money).
-EXIT = {"StarTrading_Academy48": ("tp1", None), "XAUUSD_Signals": ("tp1", None), "jamesgoldmaster": ("claim", 3.0)}
+EXIT = {"StarTrading_Academy48": ("tp1", None), "XAUUSD_Signals": ("tp1", None), "Gold_Vip_Signanlas": ("tp1", None), "jamesgoldmaster": ("claim", 3.0)}
 TREND_BARS, OPP_SECONDS = 48, 3600
 
 
@@ -89,6 +89,7 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # beyond the stop, found more than 20 min late) is skipped. Breakout (stop) orders are relayed too, as pending orders.
 RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
          "jamesgoldmaster": (NEED, False, "GOLDJAMES", "claim"),
+         "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim"),
          "XAUUSD_Signals": (NEED, False, "GOLDXS", "claim"),
          "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
