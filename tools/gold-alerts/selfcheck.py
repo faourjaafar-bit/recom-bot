@@ -102,6 +102,11 @@ def check():
     ok(v and v["stop"] == 3578, "7: Gold VIP stop typo (SL 3678 on a BUY 3591.5) not fixed")
     ok(ce.parse("Gold_Vip_Signanlas", "#GOLD BUY 3632.3628.00 TP...3636.00 SL...3618.00\n#GOLD Buy\nTP 1 hit ✔️") is None,
        "7: Gold VIP 'TP 1 hit' repost taken as a new call")
+    v = ce.parse("jamesgoldmaster", "Gold sell now: 3639  sl: 3649  tp 1: 3629 tp 2: 3619")
+    ok(v and v["side"] == "sell" and v["entry"] == 3639 and v["stop"] == 3649 and v["t2"] == 3619 and v["order"] == "now",
+       "7: James Gold Master card not read")
+    ok(ce.parse("jamesgoldmaster", "DAILY PERFORMANCE 2ND NOVEMBER 2026 🏆 Gold buy - 65+Pips") is None,
+       "7: James performance brag taken as a call")
     ok(ct.exit_post("خروج الان انعكاس 20 بيب"), "7: source 'exit now' not detected")
     # 6. arrows
     import gold_alerts as ga

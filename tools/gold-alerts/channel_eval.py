@@ -170,6 +170,15 @@ def parse(name, text):
             fixed = next((w for w in (c["stop"] + 100, c["stop"] - 100) if 0 < (c["entry"] - w) * d_ <= 40), None)
             if fixed:
                 c["stop"], c["sl_typo"] = fixed, True
+    elif name == "jamesgoldmaster":  # "Gold sell now: 3639  sl: 3649  tp 1: 3629 tp 2: 3619" (user, 2026-12-03: priority, 4/7)
+        # performance brags ("DAILY PERFORMANCE", "REASON WHY JAMES ENTRY SELL AT 3871", "gold buy now !") have no sl/tp: skipped
+        m = re.search(r"gold\s+(buy|sell)\s+now\W*" + NUM, s, re.I)
+        sl = re.search(r"\bsl\W*" + NUM, s, re.I)
+        tps = [num(x) for x in re.findall(r"\btp\s*\d?\W*" + NUM, s, re.I)]
+        if not (m and sl and tps):
+            return None
+        c.update(side=m.group(1).lower(), entry=num(m.group(2)), stop=num(sl.group(1)), order="now", tps=tps,
+                 **{f"t{i + 1}": v for i, v in enumerate(tps[:3])})
     elif name == "signalsproviderfx":
         if re.search(r"VIP|SALE|win rate", s) and not re.search(r"#freesignal|#gold|#xauusd", s, re.I):
             return None

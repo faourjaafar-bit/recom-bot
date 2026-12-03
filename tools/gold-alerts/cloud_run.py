@@ -27,7 +27,7 @@ FILES = ("recom_open.json", "recom_history.json", "live_recom.json", "forward.js
          "market_events.json", "hunter_seen.json",  # the alerts already sent, so a close is never posted twice
          # trusted-channel trials + backtest table (checked every minute by recom_track watch, 2026-11-25)
          "channels/trial_mmsignalsfx.json", "channels/trial_xauusd_signals.json", "channels/table.json",
-         "channels/trial_mahmoudgoldfx.json", "channels/trial_gold_vip_signanlas.json", "patch_said.json",
+         "channels/trial_mahmoudgoldfx.json", "channels/trial_gold_vip_signanlas.json", "channels/trial_jamesgoldmaster.json", "patch_said.json",
          "nyopen_paper.json", "paper_rules.json",
          "chart_read.json", "level_odds_table.json", "reader_paper.json", "zone4h.json", "lead_paper.json")  # 30-min chart read to java_recomm (2026-11-29)  # NY-open rule paper test, owner only (2026-11-27)  # the priority channel (2026-11-26)
 # The phone's /kill creates this file; it lives in state/ so it survives between runs (a /kill sent while the Mac is off still holds).
