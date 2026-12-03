@@ -32,7 +32,9 @@ TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "mmsignalsfx": "Market Makers", "X
 # when posted: +0.12R on 5-min bars but -0.02R on 1-min (last 10 days). Below the +0.08R gate, not trusted yet)
 # (user, 2026-12-03: "mahmoud gold signal and all telegram is accepted to restart fast trades and so fast calls on java
 # recom") -> no channel is score-only any more: every channel's call is relayed and its opposite call closes ours.
-SCORE_ONLY = set()
+# Market Makers back OUT (user, 2026-12-03: "Yes, remove it"): month re-check -0.06R, PF 0.84, second half -0.30R,
+# last 10 days -0.67R; brags "#TeamMM" calls never posted publicly. Scored only, never relayed, never closes our calls.
+SCORE_ONLY = {"mmsignalsfx"}
 
 
 def trial_file(name):
@@ -51,7 +53,6 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # beyond the stop, found more than 20 min late) is skipped. Breakout (stop) orders are relayed too, as pending orders.
 RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
          "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim"),
-         "mmsignalsfx": (NEED, False, "GOLDMM", "claim"),
          "XAUUSD_Signals": (NEED, False, "GOLDXS", "claim"),
          "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
