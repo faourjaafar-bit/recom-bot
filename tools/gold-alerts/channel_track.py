@@ -222,7 +222,7 @@ def relay(c, name=NAME):
                  "\n💰 TP²: أغلق الباقي · close the rest at TP²")
     if quick:
         text += f"\n\n💰 +${quick:g} (+{quick * 10:.0f} نقطة pips): أغلق الصفقة كاملة · close the WHOLE trade at +${quick:g}"
-    text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7" + (" · 📈 مع الاتجاه with the 1h trend" if tr_ok else "")
+    text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7" 
     if c.get("order") != "stop":  # ONE MINUTE for slow subscribers (user, 2026-12-03: "subscribers are slow ... give them
         # 1 minute"): the worst price still worth taking for a minute after the post; past it, skip the trade
         text += recom_track.one_minute(plan)
@@ -238,7 +238,8 @@ def relay(c, name=NAME):
         # a breakout (stop) order stays pending until price reaches its entry (2026-12-03: stop orders are relayed now)
         inside = c.get("order") == "now" or (c.get("order") != "stop" and abs(spot - c["entry"]) <= 0.15 * risk)
         recom_track.add({"key": key, "plan": plan, "market": inside, "hold": 8 * 3600, "kind": "relay", "msg": ok,
-                         "win_at": 3, "ysym": sym, "valid_ts": time.time() + 4 * 3600, "size": dk.get("size", 1.0),
+                         "win_at": 3, "ysym": sym, "valid_ts": plan.get("close_by") or recom_track.market_close(sym, time.time()),  # no 4h expiry (2026-12-04)
+                          "size": dk.get("size", 1.0),
                          "manage": rule, "score": score, "quick_all": quick})
         desk.log_call(key, dict(dk, side=side))
         notify(f"📡 {label} {side.upper()} @{plan['entry']} POSTED to java_recomm: {score}/7\n" + lines)

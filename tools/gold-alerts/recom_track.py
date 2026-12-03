@@ -151,7 +151,7 @@ def add(sig):
     now = datetime.now(timezone.utc).timestamp()
     op[sig["key"]] = {"sym": "GC=F" if gold else sig.get("ysym") or sig["key"].split("|")[0], "gold": gold, "side": p["side"],
                       "entry": p["entry"], "stop": p["stop"], "t1": p["t1"], "t2": p["t2"], "t3": p["t3"],
-                      "posted": now, "valid": sig.get("valid_ts") or now + 4 * 3600,
+                      "posted": now, "valid": sig.get("valid_ts") or p.get("close_by") or now + 12 * 3600,  # no 4h default (2026-12-04)
                       "filled": now if sig.get("market") or not gold else None, "passed": 0,
                       "status": "open" if sig.get("market") or not gold else "pending",
                       "hold": sig.get("hold"), "kind": sig.get("kind", "tested"), "size": sig.get("size", 1.0),
@@ -275,11 +275,13 @@ def manage(t):
 
 def live_stop(t):
     m, n = manage(t), t.get("passed", 0)
-    if m == "claim":
-        return t["t1"] if n >= 2 else t["entry"] if n >= 1 else t["stop"]
+    if m == "claim":  # STOP CHAIN (user 2026-12-04): each TP is the stop for the next leg: TP1 hit -> SL TP1, TP2 hit -> SL TP2
+        return t["t2"] if n >= 2 else t["t1"] if n >= 1 else t["stop"]
     if m in ("lock", "lock25", "lock50"):
         return t["t1"] if n >= 2 else t["stop"]
-    if m in ("be", "tp12"):
+    if m == "tp12":  # stop chain too: after TP1 the rest is stopped at TP1
+        return t["t1"] if n >= 1 else t["stop"]
+    if m == "be":
         return t["entry"] if n >= 1 else t["stop"]
     return t["stop"]
 
@@ -309,18 +311,20 @@ def step(t, bars, margin=1800):
         # entry, so a call that hit a target can no longer lose. Same bar touching stop and target = stop.
         stop = live_stop(t)
         hit_stop = (x["h"] >= stop) if d < 0 else (x["l"] <= stop)
+        if x["ts"] <= t.get("pass_ts", 0):  # the bar that hit a target can't also stop the next leg (stop chain)
+            hit_stop = False
         best = x["l"] if d < 0 else x["h"]
         if hit_stop:
-            if stop == t["t1"] and t["passed"] >= 2:
-                t["status"], t["exit"], t["locked"] = "win", t["t1"], True
+            if stop in (t["t1"], t["t2"]) and t["passed"] >= 1:  # stop chain: the rest closes at the TP it reached
+                t["status"], t["exit"], t["locked"] = "win", stop, True
             elif stop == t["entry"] and t["passed"] >= 1:
                 t["status"], t["exit"], t["be"] = "win", t["entry"], True
             else:
                 t["status"], t["exit"] = "loss", t["stop"]
             return
         for i, k in enumerate(("t1", "t2", "t3"), 1):
-            if (best - t[k]) * d >= 0:
-                t["passed"] = max(t["passed"], i)
+            if (best - t[k]) * d >= 0 and t["passed"] < i:
+                t["passed"], t["pass_ts"] = i, x["ts"]
         if manage(t) == "tp1" and t["passed"] >= 1:  # whole trade closed at TP1 (win-% method, 2026-12-03)
             t["status"], t["exit"], t["tp1_close"] = "win", t["t1"], True
             return
@@ -720,8 +724,8 @@ def card_text(plan, sym, gold, icon=None, claim=True):
     tps = "\n".join(f"✔️TP{SUP[i]} : {f(plan[f't{i}'])}" for i in (1, 2, 3))
     out = f"{head}\n\n{tps}\n\n😮SL : {f(plan['stop'])}"
     if claim:  # the reader's instructions, same as the tracker's rule
-        out += ("\n\n💰 TP¹: أغلق ربعاً والوقف للدخول · close 25%, stop to entry"
-                "\n💰 TP²: أغلق نصف الباقي والوقف إلى TP¹ · close half the rest, stop to TP¹"
+        out += ("\n\n💰 TP¹: أغلق ربعاً والوقف إلى TP¹ · close 25%, stop to TP¹"
+                "\n💰 TP²: أغلق نصف الباقي والوقف إلى TP² · close half the rest, stop to TP²"
                 "\n💰 TP³: أغلق الباقي · close the rest")
     if plan.get("close_by"):  # when the call closes (user: "@@ provide time when stocks or gold trading closes")
         why = {"market": " (إغلاق السوق / market close)",
@@ -758,7 +762,7 @@ def short(t, before):
             if i == 1:
                 out.append(f"TP{SUP[1]} {f(t['t1'])}🔥💥❤️ {move(t, 'en', t['t1']).split(' (')[0]}\n"
                            f"💰 خذ الربح: أغلق نصف الصفقة الآن · take profit: close HALF the trade now\n"
-                           f"🔒 الوقف إلى الدخول {f(t['entry'])} · stop moved to entry: this call can no longer lose\n"
+                           f"🔒 الوقف إلى TP¹ {f(t['t1'])} · stop moved to TP¹: profit locked\n"
                            f"➡️ الهدف التالي · next TP{SUP[2]} {f(t['t2'])}")
                 continue
             out.append(f"TP{SUP[2]} {f(t['t2'])}🔥💥❤️ {move(t, 'en', t['t2']).split(' (')[0]}\n"
@@ -775,10 +779,10 @@ def short(t, before):
             line += ("👏🎉 مبروك Congrats! " if safe else "") + f"➡️ الهدف التالي · next TP{SUP[i + 1]} {f(t[f't{i + 1}'])}"
             if m == "claim" and i == 1:
                 line += (f"\n💰 خذ الربح: أغلق ربع الصفقة الآن · take profit: close a quarter now"
-                         f"\n🔒 الوقف إلى الدخول {f(t['entry'])} · stop moved to entry: this call can no longer lose")
+                         f"\n🔒 الوقف إلى TP¹ {f(t['t1'])} · stop moved to TP¹: profit locked")
             elif m == "claim":
                 line += (f"\n💰 خذ الربح: أغلق نصف الباقي · take profit: close half of what is left"
-                         f"\n🔒 الوقف إلى TP¹ {f(t['t1'])} · stop moved to TP¹: profit locked")
+                         f"\n🔒 الوقف إلى TP² {f(t['t2'])} · stop moved to TP²: more profit locked")
             elif i == 1 and m == "be":
                 line += f"\n🔒 الوقف إلى الدخول · stop moved to entry {f(t['entry'])}: no loss now"
             elif m == "hold":

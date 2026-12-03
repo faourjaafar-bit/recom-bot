@@ -78,15 +78,15 @@ def post_call(t, p, atr):
     path = os.path.join(recom.OUT, "GOLDJAVA.png")
     recom.chart(h1, plan, "GOLD (XAUUSD) · 1-hour", path, 40)
     text = (recom_track.card_text(plan, "XAUUSD", True, "🥇")
-            + f"\n🧠 المصدر: قراءة JAVA للشموع (4 ساعات {'صاعد' if d > 0 else 'هابط'} + ارتداد 15د عن EMA20)"
-            + f"\n🧠 Source: JAVA candle read (4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f} + 15m pullback to EMA20 closed back)")
+            + f"\n🧠 المصدر: قراءة JAVA للشموع (ساعة {'صاعد' if d > 0 else 'هابط'} + ارتداد 15د عن EMA20)"
+            + f"\n🧠 Source: JAVA candle read (1H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f} + 15m pullback to EMA20 closed back)")
     text += recom_track.one_minute(plan)
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     ok = recom_now.send_card(chan, path, text)
     if ok:
         key = f"GOLDJAVA|{plan['entry']}|{datetime.now(timezone.utc):%m%d%H%M}"
         recom_track.add({"key": key, "plan": plan, "market": True, "hold": 12 * 3600, "kind": "java", "msg": ok,
-                         "win_at": 3, "ysym": sym, "valid_ts": now + 4 * 3600, "manage": "claim"})
+                         "win_at": 3, "ysym": sym, "valid_ts": plan["close_by"], "manage": "claim"})
         ga.log(f"JAVA lead call posted {key} ok={ok}")
     return bool(ok)
 
@@ -137,9 +137,9 @@ def run():
         return
     st["seen"] = x["ts"]
     hr = (x["ts"] // 3600) % 24
-    h4 = tvbars.bars("OANDA:XAUUSD", "240", 200)
-    j = len(h4) - 2 if h4[-1]["ts"] + 4 * 3600 > now else len(h4) - 1
-    p = zone4h.plan(h4, j)
+    h1b = tvbars.bars("OANDA:XAUUSD", "60", 200)  # 1H line, not 4H (user 2026-12-04: "remove the 4hr rule ... i want fast decisions"; untested)
+    j = len(h1b) - 2 if h1b[-1]["ts"] + 3600 > now else len(h1b) - 1
+    p = zone4h.plan(h1b, j)
     c = [y["c"] for y in m]
     e20 = ema(c, 20)[i]
     tr = [0] + [max(y["h"], q["c"]) - min(y["l"], q["c"]) for q, y in zip(m, m[1:])]
@@ -159,7 +159,7 @@ def run():
             except Exception as ex:
                 print("post_call failed:", ex)
             notify(f"🧪 JAVA lead test (paper, owner only): {t['side'].upper()} gold @{t['entry']:.1f}\n"
-                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f}\n"
+                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 1H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f}\n"
                    f"15m candle wicked through EMA20 and closed back. Record: {record(st)}")
     json.dump(st, open(FILE, "w"))
 

@@ -231,7 +231,8 @@ def run(post=True):
         ok = recom.send_photo(chan, path, text)
         ga.log(f"live_recom {sym} {s['side']} {s['entry']:.2f} posted msg={ok}")
         if ok:
-            recom_track.add({"key": f"{tag}LIVE|{b[i]['ts']}", "plan": plan, "market": True, "hold": HOLD, "win_at": plan["win_at"],
+            recom_track.add({"key": f"{tag}LIVE|{b[i]['ts']}", "plan": plan, "market": True, "hold": None,  # 4h auto-close removed (user 2026-12-04 "remove the 4hr rule"): TP3/stop/market close
+                                  "win_at": plan["win_at"],
                              "kind": "live5m", "msg": ok, "ysym": sym})
     if post:  # a test run must not mark bars as done, or the real run would skip them
         json.dump(state, open(STATE, "w"))

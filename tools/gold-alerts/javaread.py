@@ -44,12 +44,12 @@ def candle(p, x):
 def read(side):
     """Two lines (Arabic, then English) for a card, or "" when the data is missing."""
     d = 1 if side == "buy" else -1
-    h4 = tvbars.bars("OANDA:XAUUSD", "240", 200)
+    h4 = tvbars.bars("OANDA:XAUUSD", "60", 200)  # 1H line now, not 4H (user 2026-12-04)
     m15 = tvbars.bars("OANDA:XAUUSD", "15", 200)
     if len(h4) < 80 or len(m15) < 60:
         return ""
     import time
-    i4 = len(h4) - 2 if h4[-1]["ts"] + 4 * 3600 > time.time() else len(h4) - 1
+    i4 = len(h4) - 2 if h4[-1]["ts"] + 3600 > time.time() else len(h4) - 1
     m15 = m15[:-1] if m15[-1]["ts"] + 900 > time.time() else m15  # closed candles only
     p = zone4h.plan(h4, i4)
     v4 = (p["bias"] * d) if p else 0
@@ -61,10 +61,10 @@ def read(side):
     score = v4 + vt + vc
     f = lambda x: f"{x:,.1f}"
     if p:
-        b4_ar = f"4 ساعات {'صاعد' if p['bias'] > 0 else 'هابط'} ({'فوق' if p['bias'] > 0 else 'تحت'} {f(p['line'])})"
-        b4_en = f"4H {'bullish above' if p['bias'] > 0 else 'bearish below'} {f(p['line'])}"
+        b4_ar = f"ساعة {'صاعد' if p['bias'] > 0 else 'هابط'} ({'فوق' if p['bias'] > 0 else 'تحت'} {f(p['line'])})"
+        b4_en = f"1H {'bullish above' if p['bias'] > 0 else 'bearish below'} {f(p['line'])}"
     else:
-        b4_ar, b4_en = "4 ساعات بلا خط واضح", "4H no clear line"
+        b4_ar, b4_en = "ساعة بلا خط واضح", "1H no clear line"
     tr_ar = "اتجاه 15د " + ("صاعد" if e20 > e50 else "هابط")
     tr_en = "15m trend " + ("up" if e20 > e50 else "down")
     if score >= 2:
