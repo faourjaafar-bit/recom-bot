@@ -49,6 +49,10 @@ SCORE_ONLY = {"mmsignalsfx"}
 # user 2026-12-03 "take tp1 and 2": half at TP1 + stop to entry, the rest at TP2 (test: fewer wins than TP1-only)
 EXIT = {"StarTrading_Academy48": ("tp12", None), "XAUUSD_Signals": ("tp12", None), "Gold_Vip_Signanlas": ("tp12", None), "jamesgoldmaster": ("claim", 3.0)}
 TREND_BARS, OPP_SECONDS = 48, 3600
+# (2026-12-03 evening, user: "fix it if its beneficial") the 4h-trend block is NOT applied to these: month test, claim exit,
+# Mahmoud with the trend -0.06R vs against +0.06R (2 weeks +0.21 vs +0.39), VIP -0.24R vs -0.04R (2 weeks -0.08 vs +0.17).
+# On 12-03 it blocked Mahmoud 08:27 (+1.05R) and 12:10 (+0.64R). It stays for James (+0.30R with vs -0.19R against) and Star.
+TREND_FREE = {"MahmoudGoldFX", "Gold_Vip_Signanlas"}
 
 
 def trend_ok(side):
@@ -148,10 +152,11 @@ def relay(c, name=NAME):
             hard.append("price already beyond the stop")
     try:  # WIN-% METHODS (2026-12-03): with the 4h trend and no opposite call in the hour before, or not posted
         tr_ok, tr_txt = trend_ok(side)
-        if not tr_ok:
+        if not tr_ok and name not in TREND_FREE:
             hard.append(f"against the 4h trend ({tr_txt})")
     except Exception as e:
-        hard.append(f"4h trend unreadable ({e})")
+        if name not in TREND_FREE:
+            hard.append(f"4h trend unreadable ({e})")
     opp = opposite_before(side, c["ts"], name)
     if opp:
         hard.append("opposite call in the last hour from " + ", ".join(opp))
