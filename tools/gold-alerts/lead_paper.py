@@ -3,7 +3,7 @@ and read well and foresight"; chose "read on every card" + this 2-week owner-onl
 
 Setup (best of 143 tested on TradingView gold, 15m, 2026-12-02; it passed the GATE but the idea did NOT hold on 30m/1h
 and earned ~0 in the first half, so it may be luck; that is why it is tested live before it leads):
-  bias    zone4h.plan() on the last closed 4H candle (bullish / bearish line)
+  bias    15m trend (EMA20 vs EMA50) since 2026-12-04; the 4H line is shown on the card as a read only, never a block
   where   ALL hours since 2026-12-04 (council); max 5 calls a day; paused around US data
   when    a closed 15-min candle wicks through EMA20 against the bias and CLOSES back on the bias side
   stop    0.1 ATR beyond that candle;  target 3R;  max 12 h (48 candles), then closed at the price
@@ -79,8 +79,15 @@ def post_call(t, p, atr):
     path = os.path.join(recom.OUT, "GOLDJAVA.png")
     recom.chart(h1, plan, "GOLD (XAUUSD) · 1-hour", path, 40)
     text = (recom_track.card_text(plan, "XAUUSD", True, "🥇")
-            + f"\n🧠 المصدر: قراءة JAVA للشموع (4 ساعات {'صاعد' if d > 0 else 'هابط'} + ارتداد 15د عن EMA20)"
-            + f"\n🧠 Source: JAVA candle read (4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f} + 15m pullback to EMA20 closed back)")
+            + f"\n🧠 المصدر: قراءة JAVA للشموع (اتجاه 15د {'صاعد' if d > 0 else 'هابط'} + ارتداد 15د عن EMA20)"
+            + f"\n🧠 Source: JAVA candle read (15m trend {'up' if d > 0 else 'down'} + 15m pullback to EMA20 closed back)")
+    h4 = p.get("h4")
+    if h4:
+        same = h4["bias"] == d
+        text += (f"\n📐 قراءة 4 ساعات (للمعلومة فقط): {'صاعد' if h4['bias'] > 0 else 'هابط'} عند {h4['line']:.1f} · "
+                 f"{'مع الصفقة' if same else 'عكس الصفقة'}"
+                 f"\n📐 4H read (info only): {'bullish' if h4['bias'] > 0 else 'bearish'} at {h4['line']:.1f} · "
+                 f"{'with this call' if same else 'against this call'}")
     text += recom_track.one_minute(plan)
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     ok = recom_now.send_card(chan, path, text)
@@ -138,14 +145,21 @@ def run():
         return
     st["seen"] = x["ts"]
     hr = (x["ts"] // 3600) % 24
-    # COUNCIL 2026-12-04 (user: "Yes, apply it"): 4H line for direction, ALL hours, stop chain, max 5 calls a day,
+    # COUNCIL 2026-12-04 (user: "Yes, apply it"): ALL hours, stop chain, max 5 calls a day,
     # no new call from 30 min before to 60 min after a market-moving US release. 65-day test: 5.1/day, 54% wins,
     # +0.17R, halves +0.12 / +0.21 (15m-only direction: +0.10R, 2nd half +0.05).
-    h4b = tvbars.bars("OANDA:XAUUSD", "240", 200)
-    j = len(h4b) - 2 if h4b[-1]["ts"] + 4 * 3600 > now else len(h4b) - 1
-    p = zone4h.plan(h4b, j)
+    # 2026-12-04 later (user: "4h 1h let it do analysis but doesnt lead to stop trades ... not pause our searching
+    # and scouting"): the 4H line is a READ only, shown on the card; it never blocks a call. The direction is the
+    # 15m trend (EMA20 vs EMA50). 65-day test: 15m-only + chain = +0.10R (2nd half +0.05) vs 4H-led +0.17R.
     c = [y["c"] for y in m]
-    e20 = ema(c, 20)[i]
+    e20, e50 = ema(c, 20)[i], ema(c, 50)[i]
+    p = {"bias": 1 if e20 > e50 else -1, "line": e50, "h4": None}
+    try:
+        h4b = tvbars.bars("OANDA:XAUUSD", "240", 200)
+        j = len(h4b) - 2 if h4b[-1]["ts"] + 4 * 3600 > now else len(h4b) - 1
+        p["h4"] = zone4h.plan(h4b, j)
+    except Exception as ex:
+        print("4H read failed:", ex)
     tr = [0] + [max(y["h"], q["c"]) - min(y["l"], q["c"]) for q, y in zip(m, m[1:])]
     atr = ema(tr, 14)[i]
     day = time.strftime("%Y-%m-%d", time.gmtime(x["ts"]))
@@ -173,7 +187,7 @@ def run():
             except Exception as ex:
                 print("post_call failed:", ex)
             notify(f"🧪 JAVA lead test (paper, owner only): {t['side'].upper()} gold @{t['entry']:.1f}\n"
-                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f}\n"
+                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 15m trend {'up' if d > 0 else 'down'} · 4H read {('bullish' if p['h4']['bias'] > 0 else 'bearish') if p.get('h4') else 'n/a'} (info only)\n"
                    f"15m candle wicked through EMA20 and closed back. Record: {record(st)}")
     json.dump(st, open(FILE, "w"))
 
