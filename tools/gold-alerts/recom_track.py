@@ -934,7 +934,7 @@ if __name__ == "__main__":
             import subprocess
             vpy = os.path.join(HERE, ".venv", "bin", "python")
             subprocess.run([vpy if os.path.exists(vpy) else sys.executable, os.path.join(HERE, "channel_track.py")],
-                           capture_output=True, text=True, timeout=50, cwd=HERE,
+                           capture_output=True, text=True, timeout=110, cwd=HERE,
                            env=dict(os.environ, MPLCONFIGDIR=os.path.join(HERE, "cache", "mpl")))
         except Exception as e:
             ga.log(f"channel_track run failed: {e}")

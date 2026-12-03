@@ -150,6 +150,7 @@ def relay(c, name=NAME):
             hard.append("price already at TP1")
         if (spot - c["stop"]) * d <= 0:
             hard.append("price already beyond the stop")
+    tr_ok = None
     try:  # WIN-% METHODS (2026-12-03): with the 4h trend and no opposite call in the hour before, or not posted
         tr_ok, tr_txt = trend_ok(side)
         if not tr_ok and name not in TREND_FREE:
@@ -225,7 +226,13 @@ def relay(c, name=NAME):
                  "\n💰 TP²: أغلق الباقي · close the rest at TP²")
     if quick:
         text += f"\n\n💰 +${quick:g} (+{quick * 10:.0f} نقطة pips): أغلق الصفقة كاملة · close the WHOLE trade at +${quick:g}"
-    text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7 · 📈 مع الاتجاه with the 4h trend"
+    text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7" + (" · 📈 مع الاتجاه with the 4h trend" if tr_ok else "")
+    if c.get("order") != "stop":  # ONE MINUTE for slow subscribers (user, 2026-12-03: "subscribers are slow ... give them
+        # 1 minute"): the worst price still worth taking for a minute after the post; past it, skip the trade
+        room = round(max(0.5, min(1.5, 0.15 * risk)), 1)
+        worst = plan["entry"] + d * room
+        text += (f"\n⏳ أمامك دقيقة للدخول حتى سعر {worst:.1f} وبعده لا تدخل"
+                 f"\n⏳ You have 1 minute to enter, up to {worst:.1f}; past that price, skip it")
     if c.get("sl_typo"):
         text += "\n🛡 الوقف مصحَّح (خطأ مطبعي في المصدر) · Stop corrected from the source's typo"
     if c.get("auto_sl"):

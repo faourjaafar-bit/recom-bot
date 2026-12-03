@@ -27,7 +27,7 @@ FILES = ("recom_open.json", "recom_history.json", "live_recom.json", "forward.js
          "market_events.json", "hunter_seen.json",  # the alerts already sent, so a close is never posted twice
          # trusted-channel trials + backtest table (checked every minute by recom_track watch, 2026-11-25)
          "channels/trial_mmsignalsfx.json", "channels/trial_xauusd_signals.json", "channels/table.json",
-         "channels/trial_mahmoudgoldfx.json", "channels/trial_gold_vip_signanlas.json", "channels/trial_jamesgoldmaster.json", "patch_said.json",
+         "channels/trial_mahmoudgoldfx.json", "channels/trial_gold_vip_signanlas.json", "channels/trial_jamesgoldmaster.json", "channels/trial_startrading_academy48.json", "patch_said.json",
          "nyopen_paper.json", "paper_rules.json",
          "chart_read.json", "level_odds_table.json", "reader_paper.json", "zone4h.json", "lead_paper.json")  # 30-min chart read to java_recomm (2026-11-29)  # NY-open rule paper test, owner only (2026-11-27)  # the priority channel (2026-11-26)
 # The phone's /kill creates this file; it lives in state/ so it survives between runs (a /kill sent while the Mac is off still holds).
@@ -113,6 +113,14 @@ def next_run():
         print("next run queued" if r.returncode == 0 else "next run not queued: " + r.stderr[-300:])
 
 
+def channels():
+    """New Telegram channel calls -> JAVA filter -> java_recomm. Run between the slow 5-minute steps too, so a source call
+    waits about a minute, not until all of them finish (user, 2026-12-03: "you ordered so late the last call of selling,
+    be faster")."""
+    step("channel_track.py")
+    push()
+
+
 def main():
     t0 = time.time()
     pull()
@@ -121,12 +129,16 @@ def main():
         if n % 5 == 0:
             step("recom_now.py", "send")
             push()  # a new call reaches the Mac's demo robot at once, not after the slower steps below (2026-11-30)
+            channels()
             step("live_recom.py", "run")
             push()
+            channels()
             step("nyopen_paper.py", "run")
             step("paper_rules.py", "run")  # VWAP (oil) + VALUE (gold, oil) paper test, owner only
+            channels()
             step("chart_read.py", "send")  # 30-min candle & level read to java_recomm, once per closed candle
             step("reader.py", "run")  # 7-check reader: owner-only paper test to 12-25
+            channels()
             step("lead_paper.py", "run")  # JAVA's own candle-read leader, owner-only paper test 12-02..12-16
             step("zone4h.py", "send")  # my own Akl-style 4H plan to java_trading, only when the plan changes (2026-12-02)
             push()
