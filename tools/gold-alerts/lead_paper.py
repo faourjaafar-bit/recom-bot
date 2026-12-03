@@ -4,7 +4,7 @@ and read well and foresight"; chose "read on every card" + this 2-week owner-onl
 Setup (best of 143 tested on TradingView gold, 15m, 2026-12-02; it passed the GATE but the idea did NOT hold on 30m/1h
 and earned ~0 in the first half, so it may be luck; that is why it is tested live before it leads):
   bias    zone4h.plan() on the last closed 4H candle (bullish / bearish line)
-  where   London + New York hours (07:00-20:00 UTC)
+  where   ALL hours since 2026-12-04 (council); max 5 calls a day; paused around US data
   when    a closed 15-min candle wicks through EMA20 against the bias and CLOSES back on the bias side
   stop    0.1 ATR beyond that candle;  target 3R;  max 12 h (48 candles), then closed at the price
 Backtest: 127 trades, 32% wins, +0.21R, PF 1.30, halves +0.04 / +0.38R.
@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FILE = os.path.join(HERE, "cache", "lead_paper.json")
 END = 1797368400  # 2026-12-16 00:00 Istanbul
 RR, STOPK, MAXBARS, COST = 3.0, 0.1, 48, 0.25
+MAXDAY = 5  # council 2026-12-04: at most 5 JAVA calls a day
 
 
 def ema(xs, n):
@@ -78,8 +79,8 @@ def post_call(t, p, atr):
     path = os.path.join(recom.OUT, "GOLDJAVA.png")
     recom.chart(h1, plan, "GOLD (XAUUSD) · 1-hour", path, 40)
     text = (recom_track.card_text(plan, "XAUUSD", True, "🥇")
-            + f"\n🧠 المصدر: قراءة JAVA للشموع (ساعة {'صاعد' if d > 0 else 'هابط'} + ارتداد 15د عن EMA20)"
-            + f"\n🧠 Source: JAVA candle read (1H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f} + 15m pullback to EMA20 closed back)")
+            + f"\n🧠 المصدر: قراءة JAVA للشموع (4 ساعات {'صاعد' if d > 0 else 'هابط'} + ارتداد 15د عن EMA20)"
+            + f"\n🧠 Source: JAVA candle read (4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f} + 15m pullback to EMA20 closed back)")
     text += recom_track.one_minute(plan)
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
     ok = recom_now.send_card(chan, path, text)
@@ -137,14 +138,27 @@ def run():
         return
     st["seen"] = x["ts"]
     hr = (x["ts"] // 3600) % 24
-    h1b = tvbars.bars("OANDA:XAUUSD", "60", 200)  # 1H line, not 4H (user 2026-12-04: "remove the 4hr rule ... i want fast decisions"; untested)
-    j = len(h1b) - 2 if h1b[-1]["ts"] + 3600 > now else len(h1b) - 1
-    p = zone4h.plan(h1b, j)
+    # COUNCIL 2026-12-04 (user: "Yes, apply it"): 4H line for direction, ALL hours, stop chain, max 5 calls a day,
+    # no new call from 30 min before to 60 min after a market-moving US release. 65-day test: 5.1/day, 54% wins,
+    # +0.17R, halves +0.12 / +0.21 (15m-only direction: +0.10R, 2nd half +0.05).
+    h4b = tvbars.bars("OANDA:XAUUSD", "240", 200)
+    j = len(h4b) - 2 if h4b[-1]["ts"] + 4 * 3600 > now else len(h4b) - 1
+    p = zone4h.plan(h4b, j)
     c = [y["c"] for y in m]
     e20 = ema(c, 20)[i]
     tr = [0] + [max(y["h"], q["c"]) - min(y["l"], q["c"]) for q, y in zip(m, m[1:])]
     atr = ema(tr, 14)[i]
-    if p and 7 <= hr < 20 and not st["open"]:
+    day = time.strftime("%Y-%m-%d", time.gmtime(x["ts"]))
+    today = sum(1 for t in st["open"] + st["closed"] if time.strftime("%Y-%m-%d", time.gmtime(t["ts"])) == day)
+    try:
+        import news_agent
+        news = news_agent.release_near(now, before=30 * 60, after=60 * 60)
+    except Exception as ex:
+        print("release check failed:", ex)
+        news = None
+    if news:
+        print("JAVA paused for", news)
+    if p and today < MAXDAY and not news and not st["open"]:
         d = p["bias"]
         near = abs((x["l"] if d > 0 else x["h"]) - e20) <= 0.5 * atr
         back = (x["l"] < e20 < x["c"]) if d > 0 else (x["h"] > e20 > x["c"])
@@ -159,7 +173,7 @@ def run():
             except Exception as ex:
                 print("post_call failed:", ex)
             notify(f"🧪 JAVA lead test (paper, owner only): {t['side'].upper()} gold @{t['entry']:.1f}\n"
-                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 1H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f}\n"
+                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 4H {'bullish' if d > 0 else 'bearish'} line {p['line']:.1f}\n"
                    f"15m candle wicked through EMA20 and closed back. Record: {record(st)}")
     json.dump(st, open(FILE, "w"))
 
