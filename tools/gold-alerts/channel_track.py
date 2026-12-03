@@ -37,7 +37,40 @@ TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "jamesgoldmaster": "James Gold Mas
 # recom") -> no channel is score-only any more: every channel's call is relayed and its opposite call closes ours.
 # Market Makers back OUT (user, 2026-12-03: "Yes, remove it"): month re-check -0.06R, PF 0.84, second half -0.30R,
 # last 10 days -0.67R; brags "#TeamMM" calls never posted publicly. Scored only, never relayed, never closes our calls.
-SCORE_ONLY = {"mmsignalsfx"}
+SCORE_ONLY = {"mmsignalsfx", "Gold_Vip_Signanlas"}
+# Gold VIP OUT of the relay (user, 2026-12-03, "Yes, build it" on the council plan): negative over the month with every
+# exit (-0.04 to -0.08R, 64 calls). Scored only.
+# WIN-% METHODS (user, 2026-12-03: "win percentage is the most priority for 2 weeks backtesting", then "Yes, build it").
+# Grid over 6 channels, honest fills: relay ONLY when (a) the call goes with the 4-hour trend (last closed 5-min close on
+# its side of a 48-bar EMA of 5-min closes) and (b) no other tracked channel called the opposite side in the hour
+# before. 2 weeks: 83-89% wins, +0.25 to +0.29R; month: 82 calls, 74%, +0.12R, both halves >= 0. Exit per channel:
+# close the WHOLE trade at TP1 (Star 88% month / 92% 2 weeks; XAUUSD_Signals), James closed at +$3 (80% month, his
+# own targets lose), Mahmoud keeps TP1-TP3 claim (quick exits cut his money).
+EXIT = {"StarTrading_Academy48": ("tp1", None), "XAUUSD_Signals": ("tp1", None), "jamesgoldmaster": ("claim", 3.0)}
+TREND_BARS, OPP_SECONDS = 48, 3600
+
+
+def trend_ok(side):
+    """(ok, text): the last closed 5-min close is on the call's side of the ~4-hour EMA (48 x 5-min) on spot gold."""
+    import tvbars
+    b = tvbars.bars("OANDA:XAUUSD", "5", 600, timeout=30)[:-1]  # closed bars only
+    e, a = b[0]["c"], 2 / (TREND_BARS + 1)
+    for x in b:
+        e += a * (x["c"] - e)
+    d = 1 if side == "buy" else -1
+    return (b[-1]["c"] - e) * d > 0, f"gold {b[-1]['c']:.1f} vs 4h EMA {e:.1f}"
+
+
+def opposite_before(side, ts, skip):
+    """Names of the other tracked channels (score-only ones too) that called the OTHER side in the hour before ts."""
+    out = []
+    for name, label in TRIALS.items():
+        if name == skip:
+            continue
+        calls = recom_track.load(trial_file(name), {}).get("calls", [])
+        if any(x.get("side") and x["side"] != side and 0 <= ts - x.get("ts", 0) <= OPP_SECONDS for x in calls):
+            out.append(label)
+    return out
 
 
 def trial_file(name):
@@ -56,7 +89,6 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # beyond the stop, found more than 20 min late) is skipped. Breakout (stop) orders are relayed too, as pending orders.
 RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
          "jamesgoldmaster": (NEED, False, "GOLDJAMES", "claim"),
-         "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim"),
          "XAUUSD_Signals": (NEED, False, "GOLDXS", "claim"),
          "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
@@ -112,6 +144,15 @@ def relay(c, name=NAME):
             hard.append("price already at TP1")
         if (spot - c["stop"]) * d <= 0:
             hard.append("price already beyond the stop")
+    try:  # WIN-% METHODS (2026-12-03): with the 4h trend and no opposite call in the hour before, or not posted
+        tr_ok, tr_txt = trend_ok(side)
+        if not tr_ok:
+            hard.append(f"against the 4h trend ({tr_txt})")
+    except Exception as e:
+        hard.append(f"4h trend unreadable ({e})")
+    opp = opposite_before(side, c["ts"], name)
+    if opp:
+        hard.append("opposite call in the last hour from " + ", ".join(opp))
     if time.time() - c["ts"] > 20 * 60:
         hard.append("found more than 20 min after the post")
     past = (c["entry"] - spot) * d if spot else 0  # >0: price already moved our way past the entry
@@ -168,7 +209,13 @@ def relay(c, name=NAME):
     key = f"{tag}|{plan['entry']}|{datetime.now(timezone.utc):%m%d%H%M}"
     path = os.path.join(recom.OUT, f"{tag}.png")
     recom.chart(h1, plan, "GOLD (XAUUSD) · 1-hour", path, 40)
-    text = recom_track.card_text(plan, "XAUUSD", True, "🥇", claim=rule == "claim") + f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7"
+    rule, quick = EXIT.get(name, (rule, None))
+    text = recom_track.card_text(plan, "XAUUSD", True, "🥇", claim=rule == "claim" and not quick)
+    if rule == "tp1":
+        text += "\n\n💰 TP¹: أغلق الصفقة كاملة · close the WHOLE trade at TP¹"
+    if quick:
+        text += f"\n\n💰 +${quick:g} (+{quick * 10:.0f} نقطة pips): أغلق الصفقة كاملة · close the WHOLE trade at +${quick:g}"
+    text += f"\n📡 المصدر Source: {label} · ✅ JAVA filter {score}/7 · 📈 مع الاتجاه with the 4h trend"
     if c.get("sl_typo"):
         text += "\n🛡 الوقف مصحَّح (خطأ مطبعي في المصدر) · Stop corrected from the source's typo"
     if c.get("auto_sl"):
@@ -182,7 +229,7 @@ def relay(c, name=NAME):
         inside = c.get("order") == "now" or (c.get("order") != "stop" and abs(spot - c["entry"]) <= 0.15 * risk)
         recom_track.add({"key": key, "plan": plan, "market": inside, "hold": 8 * 3600, "kind": "relay", "msg": ok,
                          "win_at": 3, "ysym": sym, "valid_ts": time.time() + 4 * 3600, "size": dk.get("size", 1.0),
-                         "manage": rule, "score": score})
+                         "manage": rule, "score": score, "quick_all": quick})
         desk.log_call(key, dict(dk, side=side))
         notify(f"📡 {label} {side.upper()} @{plan['entry']} POSTED to java_recomm: {score}/7\n" + lines)
         ga.log(f"relay posted {key} ok={ok}")

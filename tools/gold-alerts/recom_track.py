@@ -160,6 +160,8 @@ def add(sig):
     op[sig["key"]]["manage"] = sig.get("manage") or manage(op[sig["key"]])  # fixed for the life of the call
     if gold:  # QUICK TAKE (user, 2026-12-03, live tactic): a risky call is closed at +$10, it does not wait for TP3
         op[sig["key"]]["quick"] = QUICK_USD
+    if sig.get("quick_all"):  # a source closed at +$X every time, risky or not (James +$3, win-% method 2026-12-03)
+        op[sig["key"]]["quick"], op[sig["key"]]["quick_all"] = float(sig["quick_all"]), True
     if sig.get("score") is not None:  # agent checks passed (x/7) for relays: 6/7+ may trade past the DEMO daily stop
         op[sig["key"]]["score"] = sig["score"]
     json.dump(op, open(OPEN, "w"), indent=1)
@@ -266,7 +268,7 @@ def manage(t):
     # A call keeps the rule it was POSTED with (t["manage"], set in add()). On 2026-11-27 the gold rule changed from
     # stop-to-entry to hold while BUY 3635.3 was open: the channel had said "stop moved to entry: no loss now", then got
     # TP1 a second time and "SL -80 pips" (user: "why did you write stop loss after congrats, are you stupid?").
-    if t.get("manage") in ("hold", "lock", "lock25", "lock50", "be", "claim"):
+    if t.get("manage") in ("hold", "lock", "lock25", "lock50", "be", "claim", "tp1"):
         return t["manage"]
     return "be" if t.get("kind") == "relay" else MANAGE.get(t.get("sym"), "be")
 
@@ -319,6 +321,9 @@ def step(t, bars, margin=1800):
         for i, k in enumerate(("t1", "t2", "t3"), 1):
             if (best - t[k]) * d >= 0:
                 t["passed"] = max(t["passed"], i)
+        if manage(t) == "tp1" and t["passed"] >= 1:  # whole trade closed at TP1 (win-% method, 2026-12-03)
+            t["status"], t["exit"], t["tp1_close"] = "win", t["t1"], True
+            return
         if t["passed"] >= 3:
             t["status"], t["exit"] = "win", t["t3"]
             return
@@ -345,6 +350,8 @@ def realized_r(t, to):
     A "hold" call (gold) is one position to TP3 or the stop, as tested: R = the exit alone."""
     if manage(t) == "hold":
         return r_of(t, to)
+    if manage(t) == "tp1":  # the whole trade closes at TP1 (2026-12-03)
+        return r_of(t, t["t1"]) if t.get("passed", 0) >= 1 else r_of(t, to)
     n = min(t.get("passed", 0), 3)
     if not n:
         return r_of(t, to)
@@ -721,6 +728,11 @@ def short(t, before):
     for i in range(before[1] + 1, min(t["passed"], 3) + 1):
         p = t[f"t{i}"]
         m = manage(t)
+        if m == "tp1":  # the whole trade closes at TP1
+            out.append(f"TP{SUP[1]} {f(t['t1'])}🔥💥❤️ {move(t, 'en', t['t1']).split(' (')[0]}\n"
+                       f"🏁 أُغلقت الصفقة كاملة عند TP¹ · whole trade closed at TP¹: {realized_r(t, t['t1']):+.2f}R\n"
+                       "🎉 مبروك Congrats! صفقة رابحة")
+            break
         # "Congrats" only once the call can no longer lose (user, 2026-11-27): the last target, a stop already at the
         # entry, or profit locked at TP1. A target passed while the full stop is still live gets a plain note.
         safe = i == 3 or m in ("be", "claim") or (m in ("lock", "lock25", "lock50") and i == 2)
@@ -790,8 +802,17 @@ def watch(send=True):
             past_close(t, bars)
             if t["status"] == "open" and t.get("quick") and t.get("msg"):
                 px = bars[-1]["c"]
-                gain = (px - t["entry"]) * (1 if t["side"] == "buy" else -1)
-                why_q = risky(t, now) if gain >= t["quick"] else None
+                dq = 1 if t["side"] == "buy" else -1
+                gain = (px - t["entry"]) * dq
+                if t.get("quick_all"):  # booked AT the level when a bar since the fill touched it (as tested)
+                    seen = [b for b in bars[-3:] if b["ts"] >= (t.get("filled") or 0) - 60]
+                    best = (max(b["h"] for b in seen) if dq > 0 else min(b["l"] for b in seen)) if seen else px
+                    hit = (best - t["entry"]) * dq >= t["quick"]
+                    if hit:
+                        px, gain = t["entry"] + dq * t["quick"], t["quick"]
+                    why_q = f"this source closes at +${t['quick']:g}" if hit else None
+                else:
+                    why_q = risky(t, now) if gain >= t["quick"] else None
                 if why_q:
                     out = gold_msgs if t["gold"] else stock_msgs
                     out.append((f"💰 أخذنا الربح السريع عند {px:.1f}: +{gain:.1f}$ (+{gain * 10:.0f} نقطة)\n"
