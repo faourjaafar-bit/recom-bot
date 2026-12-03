@@ -118,6 +118,30 @@ def load(path, empty):
         return empty
 
 
+QUICK_USD = 10.0  # +$10 of gold price (100 pips) is enough when the call is risky (user, 2026-12-03)
+
+
+def risky(t, now):
+    """Why this call is risky now (or None): it only just passed (4/7 or less), the 15-min candle is against it, or a
+    market-moving US release is due within the hour. On a risky call +$10 is taken at once (user, 2026-12-03:
+    "sometimes 10 usd is enough if its risky, no need to wait untill tp3")."""
+    if t.get("score") is not None and t["score"] <= 4:
+        return f"only {t['score']}/7 checks"
+    try:
+        v, _ = candle15(t["sym"], t["side"])
+        if v == "against":
+            return "15-min candle against"
+    except Exception as e:
+        ga.log(f"risky candle failed: {e}")
+    try:
+        import news_agent
+        if news_agent.release_near(now, before=60 * 60, after=0):
+            return "US data due within the hour"
+    except Exception as e:
+        ga.log(f"risky release check failed: {e}")
+    return None
+
+
 def add(sig):
     """Called by recom.py / recom_now.py right after a post: remember the trade so it is followed live."""
     os.makedirs(os.path.dirname(OPEN), exist_ok=True)
@@ -134,6 +158,8 @@ def add(sig):
                       "msg": sig.get("msg"), "win_at": sig.get("win_at") or sig["plan"].get("win_at", 3),
                       "close_by": sig["plan"].get("close_by")}  # Telegram id of the card: results are sent as replies to it
     op[sig["key"]]["manage"] = sig.get("manage") or manage(op[sig["key"]])  # fixed for the life of the call
+    if gold:  # QUICK TAKE (user, 2026-12-03, live tactic): a risky call is closed at +$10, it does not wait for TP3
+        op[sig["key"]]["quick"] = QUICK_USD
     if sig.get("score") is not None:  # agent checks passed (x/7) for relays: 6/7+ may trade past the DEMO daily stop
         op[sig["key"]]["score"] = sig["score"]
     json.dump(op, open(OPEN, "w"), indent=1)
@@ -583,7 +609,7 @@ def flip(sym, side, src):
     with lock():
         o, h = load(OPEN, {}), load(HIST, [])
         for key, t in list(o.items()):
-            if t["sym"] != sym or t["side"] == side or t.get("kind") == "plan":
+            if t["sym"] != sym or t["side"] == side:  # plans too (user, 2026-12-03: "directly stop any trade ongoing")
                 continue
             if t["status"] == "pending":
                 try:
@@ -762,7 +788,22 @@ def watch(send=True):
             before = (t["status"], t["passed"])
             step(t, bars, margin=60)
             past_close(t, bars)
-            if (t["status"], t["passed"]) == before and t["status"] == "open" and t.get("msg"):
+            if t["status"] == "open" and t.get("quick") and t.get("msg"):
+                px = bars[-1]["c"]
+                gain = (px - t["entry"]) * (1 if t["side"] == "buy" else -1)
+                why_q = risky(t, now) if gain >= t["quick"] else None
+                if why_q:
+                    out = gold_msgs if t["gold"] else stock_msgs
+                    out.append((f"💰 أخذنا الربح السريع عند {px:.1f}: +{gain:.1f}$ (+{gain * 10:.0f} نقطة)\n"
+                                f"💰 Quick profit taken at {px:.1f}: +${gain:.1f} (+{gain * 10:.0f} pips) · risky: {why_q}\n"
+                                "🎉 مبروك Congrats! لا داعي لانتظار TP3 · no need to wait for TP3", t["msg"]))
+                    t["status"], t["exit"] = "quick", px
+                    hist.append({"key": key, "status": "quick", "r": round(realized_r(t, px), 2), "closed": now,
+                                 **{k: t.get(k) for k in LEVELS}})
+                    ga.log(f"quick take {key} at {px} +${gain:.1f}: {why_q}")
+                    del op[key]
+                    continue
+            if t["status"] == "open" and t.get("msg"):
                 # EMERGENCY (user, 2026-11-24): fresh news turning against the call. Price confirms (0.25R+ against,
                 # or a 0.3R move against in the last 5 min) -> close at once with the reason; not yet -> one caution
                 try:
@@ -775,11 +816,11 @@ def watch(send=True):
                     px = bars[-1]["c"]
                     r = r_of(t, px)
                     r5 = r - r_of(t, bars[-6]["c"]) if len(bars) > 6 else 0
-                    if t["passed"] >= 1:  # a target is already booked and the stop sits at the entry: no emergency
-                        why = None
+                    # (user, 2026-12-03, live tactic: "when news starts being opposite ... directly stop any trade ongoing
+                    # even losing") -> close at once on the news shift; no price confirmation, also after a target
                     f = (lambda v: f"{v:.1f}") if t["gold"] else (lambda v: f"{v:.2f}")
                     out = gold_msgs if t["gold"] else stock_msgs
-                    if why and (r <= -0.25 or r5 <= -0.3):
+                    if why:
                         out.append((f"🚨 إغلاق طارئ · EMERGENCY CLOSE {f(px)} {move(t, 'en', px).split(' (')[0]}\n"
                                     f"⚠️ الأخبار تقلب السوق · News is shifting the market:\n{why}\n"
                                     + ("🎉 مبروك Congrats! خرجنا بربح" if r > 0 else "🍀 حظ سيئ Hard luck، خسارة أصغر من الوقف · smaller than the stop"),
