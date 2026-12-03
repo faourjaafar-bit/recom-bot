@@ -486,12 +486,15 @@
    "t2": 3669.0,
    "id": 2859,
    "ts": 1796286432.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "against",
-   "relayed": false
+   "relayed": false,
+   "passed": 2,
+   "r": 1.05,
+   "pips": 150
   }
  ],
- "last_id": 2899,
+ "last_id": 2906,
  "verdict": null
 }
