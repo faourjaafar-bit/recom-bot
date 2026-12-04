@@ -1,1 +1,25 @@
-{}
+{
+ "GOLDPLAN|3624|1796418018": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3623.7126088460286,
+  "stop": 3657.2375417073563,
+  "t1": 3590.187675984701,
+  "t2": 3556.6627431233733,
+  "t3": 3523.1378102620456,
+  "posted": 1796418018.495832,
+  "valid": 1796680800.0,
+  "filled": null,
+  "passed": 0,
+  "status": "pending",
+  "hold": null,
+  "kind": "plan",
+  "size": 1.0,
+  "msg": 1563,
+  "win_at": 3,
+  "close_by": 1796680800.0,
+  "manage": "claim",
+  "quick": 10.0
+ }
+}
