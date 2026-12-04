@@ -1,25 +1,26 @@
 {
- "GOLDPLAN|3638|1796331624": {
+ "GOLDVIP|3732.0|12040138": {
   "sym": "GC=F",
   "gold": true,
-  "side": "sell",
-  "entry": 3637.509322611491,
-  "stop": 3674.203093973796,
-  "t1": 3600.815551249186,
-  "t2": 3564.1217798868806,
-  "t3": 3527.4280085245755,
-  "posted": 1796331624.417613,
-  "valid": 1796421600.0,
-  "filled": null,
+  "side": "buy",
+  "entry": 3732.0,
+  "stop": 3720.0,
+  "t1": 3738.0,
+  "t2": 3747.0,
+  "t3": 3758.0,
+  "posted": 1796348293.484303,
+  "valid": 1796377091.5845246,
+  "filled": 1796348293.484303,
   "passed": 0,
-  "status": "pending",
-  "hold": null,
-  "kind": "plan",
+  "status": "open",
+  "hold": 28800,
+  "kind": "relay",
   "size": 1.0,
-  "msg": 1481,
+  "msg": 651,
   "win_at": 3,
-  "close_by": 1796421600.0,
-  "manage": "claim",
-  "quick": 10.0
+  "close_by": 1796377091.5845246,
+  "manage": "tp12",
+  "quick": 10.0,
+  "score": 6
  }
 }
