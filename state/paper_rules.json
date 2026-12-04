@@ -10,6 +10,17 @@
    "stop": null,
    "target": null,
    "risk": 0.18886119240709162
+  },
+  "VALUE|GOLD": {
+   "rule": "VALUE",
+   "sym": "GOLD",
+   "ts": 1796411100,
+   "sess": 739954,
+   "side": 1,
+   "entry": 3806.7,
+   "stop": 3793.702494484488,
+   "target": 3832.6950110310236,
+   "risk": 12.997505515511875
   }
  },
  "done": [
@@ -207,7 +218,8 @@
   "VWAP|OIL|1796316300",
   "VWAP|OIL|1796401800",
   "VWAP|OIL|1796406900",
-  "VWAP|OIL|1796407200"
+  "VWAP|OIL|1796407200",
+  "VALUE|GOLD|1796411100"
  ],
  "ended": false
 }
