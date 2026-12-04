@@ -165,6 +165,21 @@
    "why": "EMA20 close",
    "r": -1.14,
    "exit_ts": 1796406900
+  },
+  {
+   "rule": "VWAP",
+   "sym": "OIL",
+   "ts": 1796406900,
+   "sess": 739954,
+   "side": -1,
+   "entry": 82.62,
+   "stop": null,
+   "target": null,
+   "risk": 0.1826197456691759,
+   "exit": 82.81,
+   "why": "EMA20 close",
+   "r": -1.2,
+   "exit_ts": 1796407200
   }
  ],
  "seen": [
@@ -178,7 +193,8 @@
   "VWAP|OIL|1796226900",
   "VALUE|OIL|1796227200",
   "VWAP|OIL|1796316300",
-  "VWAP|OIL|1796401800"
+  "VWAP|OIL|1796401800",
+  "VWAP|OIL|1796406900"
  ],
  "ended": false
 }
