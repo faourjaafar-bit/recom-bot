@@ -64,3 +64,4 @@
 {"key": "GOLDMAH|3649.0|12021513", "side": "buy", "votes": {"hunter": 0, "scout": 0.5, "flows": 0.0, "news": -1}, "t": 1796224407.3762639}
 {"key": "GOLDVIP|3732.0|12040138", "side": "buy", "votes": {"hunter": 0, "scout": 0.5, "flows": 0.0, "news": 1}, "t": 1796348293.4847848}
 {"key": "GOLDVIP|3728.5|12040213", "side": "sell", "votes": {"hunter": 0, "scout": -0.5, "flows": 0.0, "news": 1}, "t": 1796350420.4962196}
+{"key": "GOLDVIP|3694.5|12040302", "side": "buy", "votes": {"hunter": 0, "scout": -0.5, "flows": 0.0, "news": 0}, "t": 1796353375.1741707}
