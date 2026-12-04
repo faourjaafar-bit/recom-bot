@@ -41,10 +41,13 @@
    "t3": 3726.0,
    "id": 5152,
    "ts": 1796392186.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "break",
-   "relayed": true
+   "relayed": true,
+   "passed": 3,
+   "r": 1.25,
+   "pips": 230
   }
  ],
  "last_id": 5152,
