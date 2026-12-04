@@ -29,10 +29,13 @@
    "t1": 3836.792,
    "id": 4674,
    "ts": 1796312457.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "flat",
-   "relayed": false
+   "relayed": false,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -495
   }
  ],
  "last_id": 4675,
