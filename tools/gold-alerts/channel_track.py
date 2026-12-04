@@ -37,7 +37,7 @@ TRIALS = {"MahmoudGoldFX": "Mahmoud Gold FX", "jamesgoldmaster": "James Gold Mas
 # recom") -> no channel is score-only any more: every channel's call is relayed and its opposite call closes ours.
 # Market Makers back OUT (user, 2026-12-03: "Yes, remove it"): month re-check -0.06R, PF 0.84, second half -0.30R,
 # last 10 days -0.67R; brags "#TeamMM" calls never posted publicly. Scored only, never relayed, never closes our calls.
-SCORE_ONLY = {"mmsignalsfx"}
+SCORE_ONLY = set()  # mmsignalsfx back in RELAY (user 2026-12-04)
 # Gold VIP BACK in the relay (user, 2026-12-03: "gold vip is good"), closed at TP1: last 2 weeks 87% wins +0.12R that
 # way; the full month was negative with every exit (-0.04 to -0.08R, 64 calls), so watch it.
 # WIN-% METHODS (user, 2026-12-03: "win percentage is the most priority for 2 weeks backtesting", then "Yes, build it").
@@ -96,7 +96,9 @@ RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
          "jamesgoldmaster": (NEED, False, "GOLDJAMES", "claim"),
          "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim"),
          "XAUUSD_Signals": (NEED, False, "GOLDXS", "claim"),
-         "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim")}
+         "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim"),
+         # Market Makers BACK (user 2026-12-04 12:12: "t.me/mmsignalsfx get him space in recoms", after a good SELL 3643.5)
+         "mmsignalsfx": (NEED, False, "GOLDMM", "claim")}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 
