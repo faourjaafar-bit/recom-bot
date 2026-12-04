@@ -1,1 +1,26 @@
-{}
+{
+ "GOLDVIP|3728.5|12040213": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3728.5,
+  "stop": 3741.0,
+  "t1": 3723.0,
+  "t2": 3714.0,
+  "t3": 3704.0,
+  "posted": 1796350420.495684,
+  "valid": 1796379218.3128328,
+  "filled": 1796350420.495684,
+  "passed": 0,
+  "status": "open",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 1.0,
+  "msg": 654,
+  "win_at": 3,
+  "close_by": 1796379218.3128328,
+  "manage": "tp12",
+  "quick": 10.0,
+  "score": 4
+ }
+}
