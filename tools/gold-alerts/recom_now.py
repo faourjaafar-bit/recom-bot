@@ -17,6 +17,7 @@ card says so with its confidence (how many of the votes agree). Info only, not f
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone
 
 import candle_read as cr
@@ -61,6 +62,25 @@ PAUSED = {"NVDA", "CL=F"}  # user, 2026-11-27 ("Yes, switch"): 1 win in 3 calls 
 COMMOD = {"GC=F": ("GOLD", "XAUUSD", "🥇"), "CL=F": ("OIL", "USOIL", "🛢️"), "NVDA": ("NVDA", "NVDA", "🟩🧠🎮")}  # @@ = gold + oil (user, 2026-11-23)
 
 
+def market_mode(sym="GC=F"):
+    """TRENDING vs CHOPPY now (user 2026-12-07). Kaufman efficiency ratio on the last 8 closed 15-min candles:
+      >= 0.45 trending -> hold TP2/TP3 | <= 0.22 choppy -> book all at TP1 | else normal -> claim."""
+    try:
+        b = [x for x in zp.yahoo_bars(sym, "1d", "15m") if x.get("c")]
+        c = [x["c"] for x in b[-9:]]
+        if len(c) < 9:
+            return "normal", None, "", ""
+        net = abs(c[-1] - c[0]); path = sum(abs(c[i] - c[i - 1]) for i in range(1, len(c))) or 1e-9
+        er = net / path
+    except Exception as e:
+        ga.log(f"market_mode failed: {e}"); return "normal", None, "", ""
+    if er >= 0.45:
+        return "trending", "hold", "📈 سوق مستقر (اتجاه واضح): نتابع للأهداف TP2/TP3", "📈 Stable (clear trend): hold for TP2 / TP3"
+    if er <= 0.22:
+        return "choppy", "tp1", "⚠️ سوق متذبذب: خذ الربح عند TP1 فوراً (الوصول لـ TP2/TP3 صعب)", "⚠️ Choppy market: take profit at TP1 now (TP2/TP3 unlikely)"
+    return "normal", None, "⚖️ سوق عادي: قاعدة claim (ربع عند TP1، الباقي TP2/TP3)", "⚖️ Normal market: claim rule (¼ at TP1, rest to TP2/TP3)"
+
+
 def gold_call(sym="GC=F"):
     """Gold or oil call from the DESK (desk.py: 2 agents, the Hunter votes and Risk vetoes).
     Returns None when the desk says no call (not enough agreement, or Risk vetoed)."""
@@ -87,10 +107,12 @@ def gold_call(sym="GC=F"):
     for x in h1:
         x["lab"] = datetime.fromtimestamp(x["ts"], timezone.utc).strftime("%d %H:%M")
     tag, name, icon = COMMOD[sym]
+    _mm = market_mode(sym)  # choppy->TP1, trending->hold (user 2026-12-07)
     return {"key": f"{tag}NOW|{round(px, 2)}|{datetime.now(timezone.utc):%m%d%H%M}", "sym": sym, "bars": h1, "n": 40,
             "plan": plan, "agree": abs(round(dk["score"])), "desk": dk, "size": dk.get("size", 1.0), "hold": 4 * 3600,
             "names": (name, name), "title": f"{tag} ({name}) · 1-hour", "icon": icon, "label": name,
-            "horizon": ("خلال 4 ساعات", "within 4 hours"), "gold": sym == "GC=F"}
+            "horizon": ("خلال 4 ساعات", "within 4 hours"), "gold": sym == "GC=F",
+            "manage": _mm[1], "mode_note": (_mm[2] + "\n" + _mm[3]) if _mm[2] else ""}
 
 
 def look(sym):
@@ -213,8 +235,18 @@ def main():
         text = card(c, news)
         if c["key"].startswith(("GOLD", "OIL")):  # one minute for slow subscribers (2026-12-03)
             text += recom_track.one_minute(c["plan"], c["gold"])
+            if c.get("mode_note"):
+                text += "\n" + c["mode_note"]
         if mode == "send" and chan:
             dest = chan if c["key"].startswith(("GOLD", "OIL")) else recom_track.TRADING  # stocks: java_trading
+            if c["key"].startswith(("GOLD", "OIL")) and c.get("gold"):  # READY pre-alert + 1 min (user 2026-12-07)
+                sa = "شراء 🟢" if c["plan"]["side"] == "buy" else "بيع 🔴"
+                se = "BUY 🟢" if c["plan"]["side"] == "buy" else "SELL 🔴"
+                try:
+                    recom_track.post(dest, f"⚡ استعدوا — توصية ذهب {sa} قادمة خلال دقيقة قرب {c['plan']['entry']:.1f}. جهّزوا منصّاتكم.\n⚡ GET READY — a gold {se} call is coming in 1 minute near {c['plan']['entry']:.1f}. Open your platform.")
+                    time.sleep(60)
+                except Exception as e:
+                    ga.log(f"recom_now pre-alert failed: {e}")
             ok = send_card(dest, path, text)  # java_recomm = gold / oil calls only
             ga.log(f"recom_now sent {c['key']} ok={ok}")
             if ok:
@@ -224,7 +256,7 @@ def main():
                     desk.mark_seen(c["sym"], c["desk"].get("bar_ts"))
                 replace_plan(c["sym"] if c["sym"] != "GOLD" else "GC=F", chan)
                 recom_track.add({"key": c["key"], "plan": c["plan"], "market": True, "hold": c["hold"], "kind": "now", "msg": ok, "win_at": c["plan"].get("win_at", 3),
-                                 "ysym": c["sym"] if c["sym"] != "GOLD" else "GC=F"})
+                                 "manage": c.get("manage"), "ysym": c["sym"] if c["sym"] != "GOLD" else "GC=F"})
             print("posted", c["key"], ok)
         else:
             print(f"[{path}]\n{text}\n")
