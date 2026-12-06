@@ -224,7 +224,11 @@ def plan(a, cfg, fx):
 
 def yahoo_bars(symbol, rng, interval):
     r = json.loads(ga.get(f"https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?range={rng}&interval={interval}"))
-    r = r["chart"]["result"][0]
+    r = (r.get("chart") or {}).get("result") or [{}]
+    r = r[0]
+    # Yahoo returns a result with no "timestamp" when it has no data (weekend reopen, rate-limit): fall back to live only
+    if not r.get("timestamp"):
+        return live.apply(symbol, [], interval)
     q = r["indicators"]["quote"][0]
     out = []
     for i, ts in enumerate(r["timestamp"]):
