@@ -669,10 +669,13 @@
    "t1": 3767.0,
    "id": 3276,
    "ts": 1796648762.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "lean",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 1.0,
+   "pips": 100
   },
   {
    "side": "buy",
