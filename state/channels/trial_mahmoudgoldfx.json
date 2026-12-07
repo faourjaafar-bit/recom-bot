@@ -649,12 +649,15 @@
    "t3": 3784.0,
    "id": 3228,
    "ts": 1796640306.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.09,
+   "pips": 0
   }
  ],
- "last_id": 3230,
- "verdict": null
+ "last_id": 3231,
+ "verdict": "PASS"
 }
