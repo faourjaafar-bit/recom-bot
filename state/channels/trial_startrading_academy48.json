@@ -161,10 +161,13 @@
    "t3": 3772.0,
    "id": 5186,
    "ts": 1796646166.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 0.07,
+   "pips": 0
   }
  ],
  "last_id": 5187,
