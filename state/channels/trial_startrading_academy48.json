@@ -113,10 +113,13 @@
    "t3": 3771.0,
    "id": 5182,
    "ts": 1796631161.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -110
   }
  ],
  "last_id": 5182,
