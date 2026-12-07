@@ -185,10 +185,13 @@
    "t3": 3765.0,
    "id": 5201,
    "ts": 1796656015.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.09,
+   "pips": 0
   }
  ],
  "last_id": 5201,
