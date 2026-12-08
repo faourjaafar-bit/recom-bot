@@ -1,17 +1,5 @@
 {
- "open": {
-  "VWAP|OIL": {
-   "rule": "VWAP",
-   "sym": "OIL",
-   "ts": 1796752200,
-   "sess": 739958,
-   "side": 1,
-   "entry": 81.92,
-   "stop": null,
-   "target": null,
-   "risk": 0.16692804708552542
-  }
- },
+ "open": {},
  "done": [
   {
    "rule": "VWAP",
@@ -357,6 +345,21 @@
    "why": "EMA20 close",
    "r": -1.56,
    "exit_ts": 1796748900
+  },
+  {
+   "rule": "VWAP",
+   "sym": "OIL",
+   "ts": 1796752200,
+   "sess": 739958,
+   "side": 1,
+   "entry": 81.92,
+   "stop": null,
+   "target": null,
+   "risk": 0.16692804708552542,
+   "exit": 82.01,
+   "why": "EMA20 close",
+   "r": 0.36,
+   "exit_ts": 1796759400
   }
  ],
  "seen": [
