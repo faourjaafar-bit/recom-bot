@@ -84,9 +84,9 @@ def post_call(t, p, atr):
     h4 = p.get("h4")
     if h4:
         same = h4["bias"] == d
-        text += (f"\n📐 قراءة 4 ساعات (للمعلومة فقط): {'صاعد' if h4['bias'] > 0 else 'هابط'} عند {h4['line']:.1f} · "
+        text += (f"\n📐 قراءة الساعة (للمعلومة فقط): {'صاعد' if h4['bias'] > 0 else 'هابط'} عند {h4['line']:.1f} · "
                  f"{'مع الصفقة' if same else 'عكس الصفقة'}"
-                 f"\n📐 4H read (info only): {'bullish' if h4['bias'] > 0 else 'bearish'} at {h4['line']:.1f} · "
+                 f"\n📐 1H read (info only): {'bullish' if h4['bias'] > 0 else 'bearish'} at {h4['line']:.1f} · "
                  f"{'with this call' if same else 'against this call'}")
     text += recom_track.one_minute(plan)
     chan = ga.load_env(ga.ENV_PATH).get("TELEGRAM_RECOM_ID")
@@ -155,8 +155,8 @@ def run():
     e20, e50 = ema(c, 20)[i], ema(c, 50)[i]
     p = {"bias": 1 if e20 > e50 else -1, "line": e50, "h4": None}
     try:
-        h4b = tvbars.bars("OANDA:XAUUSD", "240", 200)
-        j = len(h4b) - 2 if h4b[-1]["ts"] + 4 * 3600 > now else len(h4b) - 1
+        h4b = tvbars.bars("OANDA:XAUUSD", "60", 200)  # 1H now (user 2026-12-09: "i dont want 4h any more")
+        j = len(h4b) - 2 if h4b[-1]["ts"] + 3600 > now else len(h4b) - 1
         p["h4"] = zone4h.plan(h4b, j)
     except Exception as ex:
         print("4H read failed:", ex)
@@ -187,7 +187,7 @@ def run():
             except Exception as ex:
                 print("post_call failed:", ex)
             notify(f"🧪 JAVA lead test (paper, owner only): {t['side'].upper()} gold @{t['entry']:.1f}\n"
-                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 15m trend {'up' if d > 0 else 'down'} · 4H read {('bullish' if p['h4']['bias'] > 0 else 'bearish') if p.get('h4') else 'n/a'} (info only)\n"
+                   f"SL {stop:.1f} · TP 3R {t['tgt']:.1f} · 15m trend {'up' if d > 0 else 'down'} · 1H read {('bullish' if p['h4']['bias'] > 0 else 'bearish') if p.get('h4') else 'n/a'} (info only)\n"
                    f"15m candle wicked through EMA20 and closed back. Record: {record(st)}")
     json.dump(st, open(FILE, "w"))
 
