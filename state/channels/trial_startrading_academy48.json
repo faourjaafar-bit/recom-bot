@@ -209,10 +209,13 @@
    "t3": 3797.0,
    "id": 5214,
    "ts": 1796696487.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "flat",
-   "relayed": false
+   "relayed": false,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -30
   }
  ],
  "last_id": 5215,
