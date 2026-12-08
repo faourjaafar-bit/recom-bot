@@ -22,5 +22,28 @@
   "manage": "claim",
   "quick": 10.0,
   "done_ts": 1796680680
+ },
+ "GOLDJAVA|3780.0|12080030": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "buy",
+  "entry": 3780.0,
+  "stop": 3774.9,
+  "t1": 3785.1,
+  "t2": 3790.2,
+  "t3": 3795.3,
+  "posted": 1796689824.028528,
+  "valid": 1796733022.5669386,
+  "filled": 1796689824.028528,
+  "passed": 0,
+  "status": "open",
+  "hold": 43200,
+  "kind": "java",
+  "size": 1.0,
+  "msg": 1025,
+  "win_at": 3,
+  "close_by": 1796733022.5669386,
+  "manage": "claim",
+  "quick": 10.0
  }
 }
