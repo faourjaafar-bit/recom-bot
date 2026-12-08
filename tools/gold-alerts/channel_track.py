@@ -94,7 +94,7 @@ NEED = 4  # checks out of 7 a source call must pass to be posted (user, 2026-11-
 # beyond the stop, found more than 20 min late) is skipped. Breakout (stop) orders are relayed too, as pending orders.
 RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
          "jamesgoldmaster": (NEED, False, "GOLDJAMES", "claim"),
-         "Gold_Vip_Signanlas": (NEED, False, "GOLDVIP", "claim"),
+         # Gold_Vip_Signanlas REMOVED from RELAY (user 2026-12-08: "remove GOLD VIP SIGNALS ... dont take anymore")
          "XAUUSD_Signals": (NEED, False, "GOLDXS", "claim"),
          "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim"),
          # Market Makers BACK (user 2026-12-04 12:12: "t.me/mmsignalsfx get him space in recoms", after a good SELL 3643.5)
