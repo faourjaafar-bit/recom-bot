@@ -655,12 +655,15 @@
    "t3": 3751.0,
    "id": 28768,
    "ts": 1796739178.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -75
   }
  ],
- "last_id": 28768,
+ "last_id": 28770,
  "verdict": null
 }

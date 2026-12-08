@@ -1,28 +1,26 @@
 {
- "GOLDVIP|3775.5|12081414": {
+ "GOLDXS|3785.36|12081512": {
   "sym": "GC=F",
   "gold": true,
-  "side": "sell",
-  "entry": 3775.5,
-  "stop": 3783.0,
-  "t1": 3770.0,
-  "t2": 3761.0,
-  "t3": 3751.0,
-  "posted": 1796739247.262968,
+  "side": "buy",
+  "entry": 3785.36,
+  "stop": 3773.755,
+  "t1": 3803.563,
+  "t2": 3815.168,
+  "t3": 3826.773,
+  "posted": 1796742747.050153,
   "valid": 1796767200.0,
-  "filled": 1796739247.262968,
+  "filled": null,
   "passed": 0,
-  "status": "open",
+  "status": "pending",
   "hold": 28800,
   "kind": "relay",
   "size": 1.0,
-  "msg": 1144,
+  "msg": 1152,
   "win_at": 3,
   "close_by": 1796767200.0,
   "manage": "tp12",
   "quick": 10.0,
-  "score": 6,
-  "tick": 1796739288.488189,
-  "tick_r": 0.3040000000000267
+  "score": 6
  }
 }
