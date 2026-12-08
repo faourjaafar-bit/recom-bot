@@ -161,10 +161,13 @@
    "t2": 3767.0,
    "id": 44014,
    "ts": 1796713242.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.5,
+   "pips": 0
   },
   {
    "side": "buy",
