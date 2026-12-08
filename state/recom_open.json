@@ -1,26 +1,26 @@
 {
- "GOLDXS|3785.36|12081512": {
+ "GOLDSTAR|3773.0|12081717": {
   "sym": "GC=F",
   "gold": true,
-  "side": "buy",
-  "entry": 3785.36,
-  "stop": 3773.755,
-  "t1": 3803.563,
-  "t2": 3815.168,
-  "t3": 3826.773,
-  "posted": 1796742747.050153,
+  "side": "sell",
+  "entry": 3773.0,
+  "stop": 3788.0,
+  "t1": 3769.0,
+  "t2": 3761.0,
+  "t3": 3753.0,
+  "posted": 1796750234.247539,
   "valid": 1796767200.0,
-  "filled": null,
+  "filled": 1796750234.247539,
   "passed": 0,
-  "status": "pending",
+  "status": "open",
   "hold": 28800,
   "kind": "relay",
   "size": 1.0,
-  "msg": 1152,
+  "msg": 1155,
   "win_at": 3,
   "close_by": 1796767200.0,
   "manage": "tp12",
   "quick": 10.0,
-  "score": 6
+  "score": 5
  }
 }
