@@ -353,10 +353,13 @@
    "t3": 3771.0,
    "id": 5262,
    "ts": 1796795347.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.11,
+   "pips": 0
   }
  ],
  "last_id": 5262,
