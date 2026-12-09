@@ -184,8 +184,21 @@
    "passed": 1,
    "r": 0.43,
    "pips": 0
+  },
+  {
+   "side": "sell",
+   "entry": 3782.5,
+   "stop": 3790.0,
+   "t1": 3776.0,
+   "t2": 3760.0,
+   "id": 33425,
+   "ts": 1796809565.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "flat",
+   "relayed": true
   }
  ],
- "last_id": 33424,
+ "last_id": 33425,
  "verdict": null
 }
