@@ -832,10 +832,13 @@
    "t3": 3754.0,
    "id": 3467,
    "ts": 1796805621.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "break",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -80
   }
  ],
  "last_id": 3477,

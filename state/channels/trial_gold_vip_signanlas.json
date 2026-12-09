@@ -728,11 +728,14 @@
    "t3": 3780.0,
    "id": 28789,
    "ts": 1796797662.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 3,
+   "r": 1.31,
+   "pips": 280
   }
  ],
  "last_id": 28794,
- "verdict": null
+ "verdict": "PASS"
 }
