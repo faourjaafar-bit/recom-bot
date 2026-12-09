@@ -851,10 +851,13 @@
    "t1": 3770.0,
    "id": 3508,
    "ts": 1796842818.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "against",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 1.17,
+   "pips": 140
   }
  ],
  "last_id": 3508,
