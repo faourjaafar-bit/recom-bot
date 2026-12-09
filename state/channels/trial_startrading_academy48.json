@@ -377,10 +377,13 @@
    "t3": 3790.0,
    "id": 5277,
    "ts": 1796804846.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 3,
+   "r": 1.29,
+   "pips": 300
   }
  ],
  "last_id": 5295,
