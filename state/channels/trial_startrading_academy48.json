@@ -329,12 +329,15 @@
    "t3": 3783.0,
    "id": 5256,
    "ts": 1796793291.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.07,
+   "pips": 0
   }
  ],
- "last_id": 5256,
+ "last_id": 5257,
  "verdict": null
 }
