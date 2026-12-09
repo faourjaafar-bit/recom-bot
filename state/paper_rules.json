@@ -1,5 +1,17 @@
 {
- "open": {},
+ "open": {
+  "VALUE|GOLD": {
+   "rule": "VALUE",
+   "sym": "GOLD",
+   "ts": 1796827500,
+   "sess": 739959,
+   "side": 1,
+   "entry": 3818.7,
+   "stop": 3809.6595460344106,
+   "target": 3836.7809079311783,
+   "risk": 9.040453965589222
+  }
+ },
  "done": [
   {
    "rule": "VWAP",
@@ -402,7 +414,8 @@
   "VWAP|OIL|1796743800",
   "VWAP|OIL|1796748300",
   "VWAP|OIL|1796752200",
-  "VALUE|GOLD|1796826600"
+  "VALUE|GOLD|1796826600",
+  "VALUE|GOLD|1796827500"
  ],
  "ended": false
 }
