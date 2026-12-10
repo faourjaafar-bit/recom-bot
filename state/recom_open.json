@@ -10,9 +10,9 @@
   "t3": 3681.0199367268897,
   "posted": 1796850019.358157,
   "valid": 1796940000.0,
-  "filled": null,
+  "filled": 1796865300,
   "passed": 0,
-  "status": "pending",
+  "status": "open",
   "hold": null,
   "kind": "plan",
   "size": 1.0,
@@ -20,6 +20,7 @@
   "win_at": 3,
   "close_by": 1796940000.0,
   "manage": "claim",
-  "quick": 10.0
+  "quick": 10.0,
+  "done_ts": 1796865300
  }
 }
