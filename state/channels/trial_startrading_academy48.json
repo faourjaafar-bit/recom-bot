@@ -425,10 +425,13 @@
    "t3": 3791.0,
    "id": 5316,
    "ts": 1796886558.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "break",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 0.08,
+   "pips": 0
   }
  ],
  "last_id": 5318,
