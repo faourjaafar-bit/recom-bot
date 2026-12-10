@@ -800,9 +800,12 @@
    "t3": 3802.0,
    "id": 28816,
    "ts": 1796875630.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 3,
+   "r": 1.96,
+   "pips": 260
   }
  ],
  "last_id": 28820,
