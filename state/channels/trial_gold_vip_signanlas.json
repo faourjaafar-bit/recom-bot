@@ -848,11 +848,14 @@
    "t3": 3731.0,
    "id": 28842,
    "ts": 1796919473.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 3,
+   "r": 1.53,
+   "pips": 250
   }
  ],
- "last_id": 28847,
+ "last_id": 28848,
  "verdict": "PASS"
 }
