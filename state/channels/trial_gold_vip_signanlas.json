@@ -806,8 +806,29 @@
    "passed": 3,
    "r": 1.96,
    "pips": 260
+  },
+  {
+   "side": "sell",
+   "entry": 3790.0,
+   "stop": 3803.0,
+   "order": "now",
+   "tps": [
+    3780.0,
+    3775.0,
+    3770.0,
+    3763.0,
+    3755.0
+   ],
+   "t1": 3780.0,
+   "t2": 3770.0,
+   "t3": 3755.0,
+   "id": 28831,
+   "ts": 1796909956.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "against"
   }
  ],
- "last_id": 28830,
+ "last_id": 28831,
  "verdict": "PASS"
 }
