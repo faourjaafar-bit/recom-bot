@@ -914,10 +914,13 @@
    "t1": 3765.0,
    "id": 3611,
    "ts": 1796896950.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.45,
+   "pips": 50
   }
  ],
  "last_id": 3612,
