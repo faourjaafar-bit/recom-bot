@@ -1,16 +1,5 @@
 {
  "open": {
-  "VWAP|OIL": {
-   "rule": "VWAP",
-   "sym": "OIL",
-   "ts": 1796915700,
-   "sess": 739960,
-   "side": -1,
-   "entry": 82.31,
-   "stop": null,
-   "target": null,
-   "risk": 0.22797699249330658
-  },
   "SHIFT|OIL": {
    "rule": "SHIFT",
    "sym": "OIL",
@@ -21,6 +10,17 @@
    "stop": 82.76200914136002,
    "target": 79.27598171727993,
    "risk": 1.1620091413600306
+  },
+  "VALUE|OIL": {
+   "rule": "VALUE",
+   "sym": "OIL",
+   "ts": 1796922000,
+   "sess": 739960,
+   "side": 1,
+   "entry": 82.13,
+   "stop": 81.78653090886493,
+   "target": 83.16040727340518,
+   "risk": 0.34346909113506285
   }
  },
  "done": [
@@ -548,6 +548,21 @@
    "why": "stop",
    "r": -1.02,
    "exit_ts": 1796920500
+  },
+  {
+   "rule": "VWAP",
+   "sym": "OIL",
+   "ts": 1796915700,
+   "sess": 739960,
+   "side": -1,
+   "entry": 82.31,
+   "stop": null,
+   "target": null,
+   "risk": 0.22797699249330658,
+   "exit": 81.82,
+   "why": "EMA20 close",
+   "r": 2.02,
+   "exit_ts": 1796922000
   }
  ],
  "seen": [
@@ -587,7 +602,8 @@
   "VALUE|GOLD|1796915100",
   "VWAP|OIL|1796915700",
   "VALUE|GOLD|1796916900",
-  "SHIFT|OIL|1796919600"
+  "SHIFT|OIL|1796919600",
+  "VALUE|OIL|1796922000"
  ],
  "ended": false
 }
