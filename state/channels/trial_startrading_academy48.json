@@ -518,12 +518,15 @@
    "t3": 3762.0,
    "id": 5346,
    "ts": 1796912034.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 0.06,
+   "pips": 0
   }
  ],
- "last_id": 5347,
+ "last_id": 5350,
  "verdict": null
 }
