@@ -824,9 +824,12 @@
    "t3": 3755.0,
    "id": 28831,
    "ts": 1796909956.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 1,
+   "r": 0.26,
+   "pips": 0
   }
  ],
  "last_id": 28835,
