@@ -1,1 +1,27 @@
-{}
+{
+ "GOLDJAMES|3780.0|12100705": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3780.0,
+  "stop": 3790.0,
+  "t1": 3770.0,
+  "t2": 3760.0,
+  "t3": 3750.0,
+  "posted": 1796886326.01104,
+  "valid": 1796915124.3682547,
+  "filled": 1796886326.01104,
+  "passed": 0,
+  "status": "open",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 1.0,
+  "msg": 1394,
+  "win_at": 3,
+  "close_by": 1796915124.3682547,
+  "manage": "claim",
+  "quick": 3.0,
+  "quick_all": true,
+  "score": 6
+ }
+}
