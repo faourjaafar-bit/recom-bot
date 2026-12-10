@@ -897,10 +897,13 @@
    "t3": 3768.0,
    "id": 3594,
    "ts": 1796893320.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 0.19,
+   "pips": 0
   },
   {
    "side": "buy",
