@@ -112,3 +112,4 @@
 {"key": "GOLDSTAR|3792.0|12091542", "side": "sell", "votes": {"hunter": 0, "scout": 1.0, "flows": 0.0, "news": 1}, "t": 1796830952.4268873}
 {"key": "GOLDJAMES|3780.0|12100705", "side": "sell", "votes": {"hunter": 0, "scout": -0.5, "flows": 0.0, "news": -1}, "t": 1796886326.0112958}
 {"key": "GOLDMM|3778.5|12100738", "side": "sell", "votes": {"hunter": 0, "scout": 0.0, "flows": 0.0, "news": -1}, "t": 1796888327.5244572}
+{"key": "GOLDSTAR|3760.0|12100809", "side": "buy", "votes": {"hunter": 0, "scout": -1.0, "flows": 0.0, "news": -1}, "t": 1796890186.2844124}
