@@ -611,12 +611,15 @@
    "t3": 3665.0,
    "id": 5403,
    "ts": 1796974126.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.09,
+   "pips": 0
   }
  ],
- "last_id": 5404,
+ "last_id": 5405,
  "verdict": null
 }
