@@ -497,7 +497,7 @@
    "t3": 3780.0,
    "id": 5338,
    "ts": 1796909477.0,
-   "status": "new",
+   "status": "not filled",
    "flip_done": true,
    "candle": "against",
    "relayed": false
