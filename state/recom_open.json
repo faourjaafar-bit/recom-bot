@@ -1,28 +1,26 @@
 {
- "GOLDJAVA|3711.8|12111630": {
+ "GOLDMAH|3728.0|12111635": {
   "sym": "GC=F",
   "gold": true,
-  "side": "buy",
-  "entry": 3711.8,
-  "stop": 3703.3,
-  "t1": 3720.4,
-  "t2": 3729.0,
-  "t3": 3737.5,
-  "posted": 1797006618.916906,
+  "side": "sell",
+  "entry": 3728.0,
+  "stop": 3741.0,
+  "t1": 3710.0,
+  "t2": 3700.0,
+  "t3": 3687.0,
+  "posted": 1797006934.243168,
   "valid": 1797026400.0,
-  "filled": 1797006618.916906,
+  "filled": null,
   "passed": 0,
-  "status": "open",
-  "hold": 43200,
-  "kind": "java",
+  "status": "pending",
+  "hold": 28800,
+  "kind": "relay",
   "size": 1.0,
-  "msg": 1705,
+  "msg": 1711,
   "win_at": 3,
   "close_by": 1797026400.0,
   "manage": "claim",
   "quick": 10.0,
-  "done_ts": 1797006660,
-  "tick": 1797006738.513404,
-  "tick_r": 0.13764705882348446
+  "score": 6
  }
 }
