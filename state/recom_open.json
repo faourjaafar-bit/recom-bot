@@ -11,7 +11,7 @@
   "posted": 1796997615.608198,
   "valid": 1797026400.0,
   "filled": 1796997615.608198,
-  "passed": 0,
+  "passed": 2,
   "status": "open",
   "hold": 43200,
   "kind": "java",
@@ -20,6 +20,8 @@
   "win_at": 3,
   "close_by": 1797026400.0,
   "manage": "claim",
-  "quick": 10.0
+  "quick": 10.0,
+  "done_ts": 1796997600,
+  "pass_ts": 1796997600
  }
 }
