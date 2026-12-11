@@ -399,8 +399,26 @@
    "passed": 0,
    "r": -1.0,
    "pips": -100
+  },
+  {
+   "side": "sell",
+   "entry": 3708.0,
+   "stop": 3718.0,
+   "order": "now",
+   "tps": [
+    3698.0,
+    3688.0
+   ],
+   "t1": 3698.0,
+   "t2": 3688.0,
+   "id": 44143,
+   "ts": 1796976134.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "against",
+   "relayed": true
   }
  ],
- "last_id": 44141,
+ "last_id": 44143,
  "verdict": null
 }
