@@ -1027,10 +1027,13 @@
    "t3": 3715.0,
    "id": 3814,
    "ts": 1796982797.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "break",
-   "relayed": true
+   "relayed": true,
+   "passed": 2,
+   "r": 0.71,
+   "pips": 0
   }
  ],
  "last_id": 3834,
