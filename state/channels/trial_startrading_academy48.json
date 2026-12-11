@@ -542,7 +542,7 @@
    "t3": 3779.0,
    "id": 5352,
    "ts": 1796913182.0,
-   "status": "new",
+   "status": "not filled",
    "flip_done": true,
    "candle": "against",
    "relayed": false
