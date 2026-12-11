@@ -21,7 +21,8 @@
   "close_by": 1797009622.1712976,
   "manage": "claim",
   "quick": 10.0,
-  "score": 5
+  "score": 5,
+  "done_ts": 1796982780
  },
  "GOLDMAH|3730.0|12110954": {
   "sym": "GC=F",
@@ -45,6 +46,32 @@
   "close_by": 1797011644.3784597,
   "manage": "claim",
   "quick": 10.0,
-  "score": 4
+  "score": 4,
+  "tick": 1796982892.122463,
+  "tick_r": 0.13571428571425972
+ },
+ "GOLDMM|3731.5|12110954": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3731.5,
+  "stop": 3739.0,
+  "t1": 3725.0,
+  "t2": 3709.0,
+  "t3": 3701.5,
+  "posted": 1796982899.005114,
+  "valid": 1797011697.5321665,
+  "filled": null,
+  "passed": 0,
+  "status": "pending",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 1.0,
+  "msg": 1671,
+  "win_at": 3,
+  "close_by": 1797011697.5321665,
+  "manage": "claim",
+  "quick": 10.0,
+  "score": 5
  }
 }
