@@ -1,1 +1,26 @@
-{}
+{
+ "GOLDSTAR|3651.0|12110438": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3651.0,
+  "stop": 3669.0,
+  "t1": 3645.0,
+  "t2": 3635.0,
+  "t3": 3625.0,
+  "posted": 1796963914.61939,
+  "valid": 1796992713.2112343,
+  "filled": 1796963914.61939,
+  "passed": 0,
+  "status": "open",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 1.0,
+  "msg": 1606,
+  "win_at": 3,
+  "close_by": 1796992713.2112343,
+  "manage": "tp12",
+  "quick": 10.0,
+  "score": 5
+ }
+}
