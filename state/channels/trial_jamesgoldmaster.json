@@ -413,10 +413,13 @@
    "t2": 3688.0,
    "id": 44143,
    "ts": 1796976134.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -100
   }
  ],
  "last_id": 44148,
