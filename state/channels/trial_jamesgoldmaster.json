@@ -434,10 +434,13 @@
    "t2": 3713.0,
    "id": 44154,
    "ts": 1796990780.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 2,
+   "r": 1.5,
+   "pips": 200
   }
  ],
  "last_id": 44160,
