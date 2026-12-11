@@ -986,10 +986,13 @@
    "t3": 3690.0,
    "id": 3802,
    "ts": 1796978211.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -90
   }
  ],
  "last_id": 3808,
