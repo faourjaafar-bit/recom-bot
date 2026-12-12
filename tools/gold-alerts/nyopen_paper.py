@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 import gold_alerts as ga
 import tvbars
+import bilingual  # noqa: E402  Arabic and English on separate lines (user, 2026-12-02)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "cache", "nyopen_paper.json")
@@ -87,7 +88,7 @@ def tell(text):
     if not chat:
         print("no owner chat:", text)
         return
-    data = ga.urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+    data = ga.urllib.parse.urlencode({"chat_id": chat, "text": bilingual.split(text)}).encode()
     ga.urllib.request.urlopen(f"https://api.telegram.org/bot{env['TELEGRAM_BOT_TOKEN']}/sendMessage", data, timeout=20)
 
 
