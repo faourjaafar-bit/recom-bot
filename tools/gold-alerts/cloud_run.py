@@ -28,7 +28,7 @@ FILES = ("recom_open.json", "recom_history.json", "live_recom.json", "forward.js
          # trusted-channel trials + backtest table (checked every minute by recom_track watch, 2026-11-25)
          "channels/trial_mmsignalsfx.json", "channels/trial_xauusd_signals.json", "channels/table.json",
          "channels/trial_mahmoudgoldfx.json", "channels/trial_gold_vip_signanlas.json", "channels/trial_jamesgoldmaster.json", "channels/trial_startrading_academy48.json", "patch_said.json",
-         "nyopen_paper.json", "paper_rules.json",
+         "nyopen_paper.json", "paper_rules.json", "sweep_paper.json",
          "chart_read.json", "level_odds_table.json", "reader_paper.json", "zone4h.json", "lead_paper.json")  # 30-min chart read to java_recomm (2026-11-29)  # NY-open rule paper test, owner only (2026-11-27)  # the priority channel (2026-11-26)
 # The phone's /kill creates this file; it lives in state/ so it survives between runs (a /kill sent while the Mac is off still holds).
 SAFE = os.path.join(ROOT, "tools", "trading-safety")
@@ -136,6 +136,7 @@ def main():
             push()
             step("live_recom.py", "run")
             push()
+            step("sweep_paper.py", "run")  # deep liquidity-sweep entry: owner-only paper test, 30 trades or 2027-01-29 (2026-12-12)
             channels()
         if n % 5 == 0:
             step("nyopen_paper.py", "run")
