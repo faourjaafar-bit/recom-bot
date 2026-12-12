@@ -97,6 +97,12 @@ def check(send=True):
                     subprocess.run([sys.executable, os.path.join(HERE, "daytest.py"), "send"], timeout=120)
                 except Exception as e:
                     ga.log(f"day test failed: {e}")
+                if datetime.fromtimestamp(_, NY).weekday() == 4:  # Friday = the week's close: each feed's record (user 2026-12-12)
+                    try:
+                        import feed_card
+                        feed_card.weekly()
+                    except Exception as e:
+                        ga.log(f"feed card failed: {e}")
             ga.log("market event: " + txt.replace("\n", " | "))
         except Exception as e:
             ga.log(f"market event {k} failed: {e}")
