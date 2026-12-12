@@ -88,7 +88,12 @@ def headlines():
 # results and casino spam. On 2026-11-24 these outvoted the Fed's "back-to-back hikes" headline while gold fell $27.
 NOISE = re.compile(r"\b(gold|silver) (price|prices|rate)s? (today )?in (?!the us|us\b|new york|london)[a-z]+|\bper (gram|tola|10 ?g)\b|"
                    r"\btola\b|\bkarat\b|\bjewell?ery\b|\bg/t\b|\bdrill|\bmine\b|\bminer|\bproducer\b|\bcasino\b|\bbonus\b|"
-                   r"\bredeem code\b|\bpakistan|\bindia\b.{0,20}\bgold (rate|price)", re.I)
+                   r"\bredeem code\b|\bpakistan|\bindia\b.{0,20}\bgold (rate|price)|"
+                   # 2026-12-12: "Gold Price Today: ... 24-carat gold is available at ₹128,500 in Mumbai" was the desk's
+                   # top headline: no "in <place>" right after "price", "carat" not "karat", rupee sign, city names
+                   r"\bcarat\b|\b(18|22|24) ?(k|kt)\b|₹|\brupees?\b|\brs\.? ?\d|\binr\b|\bmcx\b|\b10 ?grams?\b|\bsovereign gold bond|"
+                   r"\b(mumbai|delhi|chennai|kolkata|hyderabad|bengaluru|bangalore|ahmedabad|pune|jaipur|lucknow|kerala|"
+                   r"karachi|lahore|islamabad|dhaka|bangladesh|nepal|kathmandu|sri lanka)\b|\bsjc\b|\bvnd\b|\bdomestic gold\b|\bvietnam|\blaodong\b|\.vn\b", re.I)
 
 
 def score(title):

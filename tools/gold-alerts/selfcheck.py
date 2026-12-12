@@ -48,14 +48,14 @@ def check():
     t = trade()
     ok(rt.manage(t) == "claim", "17: new gold calls must use the claim rule")
     rt.step(t, bars([3615, 3611.5]))
-    ok(t["status"] == "open" and rt.live_stop(t) == t["t1"], "17: after TP1 the stop must be at TP1 (stop chain, 2026-12-04)")
-    ok(any("take profit" in m and "stop moved to TP¹" in m for m in rt.short(t, ("open", 0))),
-       "17: the TP1 reply must say take profit and stop to TP1")
+    ok(t["status"] == "open" and rt.live_stop(t) == t["entry"], "17: after TP1 the stop must be at the entry")
+    ok(any("take profit" in m and "stop moved to entry" in m for m in rt.short(t, ("open", 0))),
+       "17: the TP1 reply must say take profit and stop to entry")
     rt.step(t, bars([3615, 3611.5, 3617]))
-    ok(t["status"] == "win" and abs(rt.realized_r(t, t["exit"]) - 1 / 3) < 0.01, "17: TP1 then back must close the rest at TP1 (stop chain)")
+    ok(t["status"] == "win" and abs(rt.realized_r(t, t["exit"]) - 0.25 / 3) < 0.01, "17: TP1 then back must stay a win")
     t = trade()
     rt.step(t, bars([3615, 3607.5]))
-    ok(t["passed"] == 2 and rt.live_stop(t) == t["t2"], "17: after TP2 the stop must be at TP2 (stop chain)")
+    ok(t["passed"] == 2 and rt.live_stop(t) == t["t1"], "17: after TP2 the stop must be at TP1")
     ok("close the rest" in rt.card_text(dict(t), "XAUUSD", True), "17: the card must carry the claim steps")
     t = dict(trade(), manage="be")  # posted under stop-to-entry: a later rule change must not touch it
     rt.step(t, bars([3615, 3611.5, 3616]))
@@ -66,7 +66,7 @@ def check():
     ok(t["status"] == "win" and t.get("be"), "1: a Market Makers relay keeps stop-to-entry after TP1")
     t = dict(trade("buy", 80.0, 0.5), sym="CL=F", gold=False, t1=80.2, t2=80.4, t3=80.9)
     rt.step(t, bars([80.0, 80.35, 80.1]))
-    ok(t["status"] == "win" and t.get("locked") and t["exit"] == 80.2, "1: oil: TP1 then a dip to TP1 closes the rest at TP1 (stop chain)")
+    ok(t["status"] == "win" and t.get("locked") and t["exit"] == 80.2, "1: oil after TP2 must lock profit at TP1")
     t = trade()
     rt.step(t, bars([3615, 3628]))
     ok(t["status"] == "loss", "1: stop before any target must be a loss")
@@ -81,6 +81,8 @@ def check():
     # 3. noise headlines never count
     import news_rt
     ok(news_rt.score("Gold prices in Pakistan climb for a second consecutive day") == {}, "3: local price noise scored")
+    ok(news_rt.score("Gold Price Today: Gold slips again; 24-carat gold is available at ₹128,500 in Mumbai") == {},
+       "3: Indian retail price noise scored (2026-12-12)")
     ok(news_rt.score("The New York Fed's John Williams Won't Rule Out Back-to-Back Rate Hikes").get("GC=F", 0) <= -2,
        "2: back-to-back hike headline must be strongly against gold")
     # 2. data surprise direction: a US beat is bad for gold
