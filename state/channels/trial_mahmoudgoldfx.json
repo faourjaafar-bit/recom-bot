@@ -1007,7 +1007,7 @@
    "t2": 3720.0,
    "id": 3811,
    "ts": 1796980771.0,
-   "status": "new",
+   "status": "not filled",
    "flip_done": true,
    "candle": "against",
    "relayed": true
@@ -1048,7 +1048,7 @@
    "t2": 3710.0,
    "id": 3836,
    "ts": 1796999378.0,
-   "status": "new",
+   "status": "not filled",
    "flip_done": true,
    "candle": "against",
    "relayed": false
@@ -1066,10 +1066,13 @@
    "t2": 3700.0,
    "id": 3838,
    "ts": 1797006895.0,
-   "status": "new",
+   "status": "timeout",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -0.07,
+   "pips": -9
   },
   {
    "side": "sell",
@@ -1084,10 +1087,13 @@
    "t2": 3695.0,
    "id": 3841,
    "ts": 1797012159.0,
-   "status": "new",
+   "status": "timeout",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -0.49,
+   "pips": -59
   }
  ],
  "last_id": 3967,
