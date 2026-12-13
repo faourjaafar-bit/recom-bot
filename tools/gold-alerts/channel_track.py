@@ -99,6 +99,13 @@ RELAY = {"MahmoudGoldFX": (NEED, False, "GOLDMAH", "claim"),
          "StarTrading_Academy48": (NEED, False, "GOLDSTAR", "claim"),
          # Market Makers BACK (user 2026-12-04 12:12: "t.me/mmsignalsfx get him space in recoms", after a good SELL 3643.5)
          "mmsignalsfx": (NEED, False, "GOLDMM", "claim")}
+# Dan Golden Circle = TOP priority source (user, 2026-12-13: "dan golden circle ... is the topest priority in our
+# recoms"). Env-driven so no handle is guessed: set DAN_HANDLE in .env to his PUBLIC t.me username and he is prepended
+# as source #1 (checked first, wins the "no other call open" gate on ties). Verify his format against parse() first.
+_DAN = ga.load_env(ga.ENV_PATH).get("DAN_HANDLE")
+if _DAN:
+    TRIALS = {_DAN: "Dan Golden Circle", **TRIALS}
+    RELAY = {_DAN: (NEED, False, "GOLDDAN", "claim"), **RELAY}
 FINAL = ("win", "loss", "be", "timeout", "not filled")
 
 
@@ -246,6 +253,13 @@ def relay(c, name=NAME):
         desk.log_call(key, dict(dk, side=side))
         notify(f"📡 {label} {side.upper()} @{plan['entry']} POSTED to java_recomm: {score}/7\n" + lines)
         ga.log(f"relay posted {key} ok={ok}")
+        # FINAL VERDICT (user, 2026-12-13): the clean single call also goes to JaVaGoldtrading — no source name, no 7/7,
+        # no candle. Already priority + desk-agree (passed the 4/7 filter). Never break the main relay on a verdict error.
+        try:
+            import verdict
+            verdict.post(plan, rule=rule, quick=quick, tag=tag)
+        except Exception as e:
+            ga.log(f"verdict hook failed: {e}")
     return ok
 
 

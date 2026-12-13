@@ -257,6 +257,14 @@ def main():
                 replace_plan(c["sym"] if c["sym"] != "GOLD" else "GC=F", chan)
                 recom_track.add({"key": c["key"], "plan": c["plan"], "market": True, "hold": c["hold"], "kind": "now", "msg": ok, "win_at": c["plan"].get("win_at", 3),
                                  "manage": c.get("manage"), "ysym": c["sym"] if c["sym"] != "GOLD" else "GC=F"})
+                # FINAL VERDICT (user, 2026-12-13): JAVA's own gold call is a final verdict -> clean card to
+                # JaVaGoldtrading. Never let the verdict channel break the @@ post.
+                if c["key"].startswith("GOLD") and c.get("gold"):
+                    try:
+                        import verdict
+                        verdict.post(c["plan"], rule=c.get("manage") or "claim", tag=c["key"].split("|")[0])
+                    except Exception as e:  # noqa: BLE001
+                        ga.log(f"verdict hook (@@) failed: {e}")
             print("posted", c["key"], ok)
         else:
             print(f"[{path}]\n{text}\n")
