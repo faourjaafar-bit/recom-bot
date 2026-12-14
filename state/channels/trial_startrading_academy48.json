@@ -659,10 +659,13 @@
    "t3": 3688.0,
    "id": 5428,
    "ts": 1797219894.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "break",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -100
   }
  ],
  "last_id": 5429,
