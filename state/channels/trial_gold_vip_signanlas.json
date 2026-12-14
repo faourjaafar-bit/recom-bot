@@ -969,9 +969,12 @@
    "t3": 3712.0,
    "id": 28903,
    "ts": 1797243251.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 3,
+   "r": 1.42,
+   "pips": 260
   }
  ],
  "last_id": 28907,
