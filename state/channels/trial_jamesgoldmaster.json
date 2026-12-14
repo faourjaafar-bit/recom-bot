@@ -497,10 +497,13 @@
    "t2": 3686.0,
    "id": 44218,
    "ts": 1797252338.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -100
   }
  ],
  "last_id": 44218,
