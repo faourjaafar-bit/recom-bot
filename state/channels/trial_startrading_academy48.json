@@ -728,10 +728,13 @@
    "t3": 3692.0,
    "id": 5476,
    "ts": 1797261335.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.08,
+   "pips": 0
   }
  ],
  "last_id": 5476,
