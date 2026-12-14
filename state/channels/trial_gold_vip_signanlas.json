@@ -945,9 +945,12 @@
    "t3": 3725.0,
    "id": 28894,
    "ts": 1797221119.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 2,
+   "r": 0.67,
+   "pips": 0
   }
  ],
  "last_id": 28899,
