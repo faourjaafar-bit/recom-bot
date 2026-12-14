@@ -956,13 +956,9 @@ def watch(send=True):
                     ga.log(f"recom watch send failed: {e}")
                     return msgs  # state not saved: the same result is retried next minute
                 ga.log(m)
-        vchan = ga.load_env(ga.ENV_PATH).get("JAVAGOLD_VERDICT_ID")
-        if vchan and vmsgs:
-            for vm_id, vl in vmsgs:
-                try:
-                    post(vchan, vl, vm_id)
-                except Exception as e:
-                    ga.log(f"verdict follow-up send failed: {e}")
+        # verdict follow-ups DISABLED 2026-12-14: they flapped/duplicated on pending limits whipping around the
+        # entry/stop. Needs per-event once-only dedup before re-enabling. Collected but not posted.
+        _ = vmsgs
         json.dump(op, open(OPEN, "w"), indent=1)
         json.dump(hist, open(HIST, "w"), indent=1)
         return msgs
