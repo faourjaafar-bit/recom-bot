@@ -1169,12 +1169,15 @@
    "t2": 3704.0,
    "id": 4011,
    "ts": 1797245135.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 2,
+   "r": 2.12,
+   "pips": 240
   }
  ],
- "last_id": 4038,
+ "last_id": 4064,
  "verdict": "PASS"
 }
