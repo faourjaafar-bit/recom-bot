@@ -246,20 +246,21 @@ def relay(c, name=NAME):
         # BUY NOW 3641 hit TP1 but sat as "pending" and was posted as "cancelled, not filled")
         # a breakout (stop) order stays pending until price reaches its entry (2026-12-03: stop orders are relayed now)
         inside = c.get("order") == "now" or (c.get("order") != "stop" and abs(spot - c["entry"]) <= 0.15 * risk)
-        recom_track.add({"key": key, "plan": plan, "market": inside, "hold": 8 * 3600, "kind": "relay", "msg": ok,
+        # FINAL VERDICT (2026-12-13) + follow-ups (2026-12-14): clean call to JaVaGoldtrading; vmsg = its card id so
+        # TP/SL/shift updates reply under it. Never break the main relay on a verdict error.
+        vmsg = None
+        try:
+            import verdict
+            vmsg = verdict.post(plan, rule=rule, quick=quick, tag=tag)
+        except Exception as e:
+            ga.log(f"verdict hook failed: {e}")
+        recom_track.add({"key": key, "plan": plan, "market": inside, "hold": 8 * 3600, "kind": "relay", "msg": ok, "vmsg": vmsg,
                          "win_at": 3, "ysym": sym, "valid_ts": plan.get("close_by") or recom_track.market_close(sym, time.time()),  # no 4h expiry (2026-12-04)
                           "size": dk.get("size", 1.0),
                          "manage": rule, "score": score, "quick_all": quick})
         desk.log_call(key, dict(dk, side=side))
         notify(f"📡 {label} {side.upper()} @{plan['entry']} POSTED to java_recomm: {score}/7\n" + lines)
         ga.log(f"relay posted {key} ok={ok}")
-        # FINAL VERDICT (user, 2026-12-13): the clean single call also goes to JaVaGoldtrading — no source name, no 7/7,
-        # no candle. Already priority + desk-agree (passed the 4/7 filter). Never break the main relay on a verdict error.
-        try:
-            import verdict
-            verdict.post(plan, rule=rule, quick=quick, tag=tag)
-        except Exception as e:
-            ga.log(f"verdict hook failed: {e}")
     return ok
 
 

@@ -77,6 +77,18 @@ def clean_text(plan, rule="claim", quick=None):
             f"🛑 {f(plan['stop'])}")
 
 
+def update(vmsg, text):
+    """Post a minimal follow-up (TP hit / SL / shift close) as a reply under the verdict card. No-op if the channel
+    or the card id is missing. Never raises — a verdict-channel problem must not break the main follow-up."""
+    chan = channel()
+    if not chan or not vmsg:
+        return
+    try:
+        recom_track.post(chan, text, reply=vmsg)
+    except Exception as e:  # noqa: BLE001
+        ga.log(f"verdict update failed: {e}")
+
+
 def post(plan, rule="claim", quick=None, tag="VERDICT"):
     """Post the clean verdict to JaVaGoldtrading. Returns the message id, or None (no channel / failure). Never raises —
     the caller's main relay must not break if the verdict channel is down."""

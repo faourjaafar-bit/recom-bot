@@ -155,7 +155,7 @@ def add(sig):
                       "filled": now if sig.get("market") or not gold else None, "passed": 0,
                       "status": "open" if sig.get("market") or not gold else "pending",
                       "hold": sig.get("hold"), "kind": sig.get("kind", "tested"), "size": sig.get("size", 1.0),
-                      "msg": sig.get("msg"), "win_at": sig.get("win_at") or sig["plan"].get("win_at", 3),
+                      "msg": sig.get("msg"), "vmsg": sig.get("vmsg"), "win_at": sig.get("win_at") or sig["plan"].get("win_at", 3),
                       "close_by": sig["plan"].get("close_by")}  # Telegram id of the card: results are sent as replies to it
     op[sig["key"]]["manage"] = sig.get("manage") or manage(op[sig["key"]])  # fixed for the life of the call
     if gold:  # QUICK TAKE (user, 2026-12-03, live tactic): a risky call is closed at +$10, it does not wait for TP3
@@ -813,6 +813,26 @@ def short(t, before):
     return out
 
 
+def verdict_short(t, before):
+    """Minimal English-only follow-up lines for the JaVaGoldtrading verdict card (user, 2026-12-14). Numbers only."""
+    f = (lambda v: f"{v:.1f}") if t.get("gold") else (lambda v: f"{v:.2f}")
+    out = []
+    if before[0] == "pending" and t["status"] not in ("pending", "expired"):
+        out.append(f"✅ filled {f(t['entry'])}")
+    if t["status"] == "expired":
+        out.append("⚠️ not filled")
+    for i in range(before[1] + 1, min(t["passed"], 3) + 1):
+        out.append(f"🎯 TP{i} {f(t[f't{i}'])} ✅")
+    s = t["status"]
+    if s == "loss":
+        out.append(f"🛑 SL {f(t['stop'])} ❌")
+    elif s == "win":
+        out.append(f"🏆 closed {f(t.get('exit', t.get('t3')))} ✅ {realized_r(t, t['exit']):+.2f}R")
+    elif s == "timeout":
+        out.append(f"⌛ closed {f(t['exit'])} {realized_r(t, t['exit']):+.2f}R")
+    return out
+
+
 def watch(send=True):
     """Every minute: 1-minute bars for each open trade; on a fill, a new target, the stop or the end, post the
     result to java_recomm at once (gold and stocks in separate messages). Closed trades leave the list, so
@@ -825,6 +845,7 @@ def watch(send=True):
         hist = load(HIST, [])
         now = datetime.now(timezone.utc).timestamp()
         gold_msgs, stock_msgs = [], []
+        vmsgs = []  # verdict follow-ups (JaVaGoldtrading)
         for key, t in list(op.items()):
             try:
                 bars = live_bars(t["sym"])
@@ -858,6 +879,8 @@ def watch(send=True):
                     hist.append({"key": key, "status": "quick", "r": round(realized_r(t, px), 2), "closed": now,
                                  **{k: t.get(k) for k in LEVELS}})
                     ga.log(f"quick take {key} at {px} +${gain:.1f}: {why_q}")
+                    if t.get("vmsg"):
+                        vmsgs.append((t["vmsg"], f"💰 quick take {px:.1f} ✅ +${gain:.1f}"))
                     del op[key]
                     continue
             if t["status"] == "open" and t.get("msg"):
@@ -886,6 +909,8 @@ def watch(send=True):
                         hist.append({"key": key, "status": "emergency", "r": round(realized_r(t, px), 2), "closed": now,
                                      **{k: t.get(k) for k in LEVELS}})
                         ga.log(f"emergency close {key} at {px} r={r:.2f}: {why}")
+                        if t.get("vmsg"):
+                            vmsgs.append((t["vmsg"], f"⚠️ shift — closed {f(px)} {r:+.2f}R"))
                         if r < 0:
                             try:
                                 news_agent.lesson(t, key)
@@ -916,6 +941,8 @@ def watch(send=True):
                     op[key] = t
                 continue
             (gold_msgs if t["gold"] else stock_msgs).extend((m, t.get("msg")) for m in short(t, before))
+            if t.get("vmsg"):
+                vmsgs.extend((t["vmsg"], vl) for vl in verdict_short(t, before))
             close_out(key, t, op, hist, now)
         msgs = gold_msgs + stock_msgs  # gold first, every event its own short message
         if not msgs or not send:
@@ -929,6 +956,13 @@ def watch(send=True):
                     ga.log(f"recom watch send failed: {e}")
                     return msgs  # state not saved: the same result is retried next minute
                 ga.log(m)
+        vchan = ga.load_env(ga.ENV_PATH).get("JAVAGOLD_VERDICT_ID")
+        if vchan and vmsgs:
+            for vm_id, vl in vmsgs:
+                try:
+                    post(vchan, vl, vm_id)
+                except Exception as e:
+                    ga.log(f"verdict follow-up send failed: {e}")
         json.dump(op, open(OPEN, "w"), indent=1)
         json.dump(hist, open(HIST, "w"), indent=1)
         return msgs
