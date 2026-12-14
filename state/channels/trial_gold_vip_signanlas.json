@@ -1017,9 +1017,12 @@
    "t3": 3654.0,
    "id": 28915,
    "ts": 1797262233.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 3,
+   "r": 1.18,
+   "pips": 250
   }
  ],
  "last_id": 28923,
