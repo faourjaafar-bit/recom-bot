@@ -518,12 +518,15 @@
    "t2": 3689.0,
    "id": 44231,
    "ts": 1797321400.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.5,
+   "pips": 0
   }
  ],
- "last_id": 44247,
+ "last_id": 44248,
  "verdict": null
 }

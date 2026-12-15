@@ -683,7 +683,7 @@
    "t3": 3702.0,
    "id": 5444,
    "ts": 1797252916.0,
-   "status": "new",
+   "status": "not filled",
    "flip_done": true,
    "candle": "flat",
    "relayed": true

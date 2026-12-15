@@ -1223,8 +1223,28 @@
    "passed": 1,
    "r": 0.15,
    "pips": 0
+  },
+  {
+   "side": "sell",
+   "entry": 3708.0,
+   "stop": 3718.0,
+   "order": "now",
+   "tps": [
+    3700.0,
+    3692.0,
+    3685.0
+   ],
+   "t1": 3700.0,
+   "t2": 3692.0,
+   "t3": 3685.0,
+   "id": 4192,
+   "ts": 1797338910.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "flat",
+   "relayed": false
   }
  ],
- "last_id": 4187,
+ "last_id": 4199,
  "verdict": "PASS"
 }
