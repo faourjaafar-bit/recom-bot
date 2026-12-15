@@ -1,1 +1,27 @@
-{}
+{
+ "GOLDXS|3695.54|12151555": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "buy",
+  "entry": 3695.54,
+  "stop": 3680.151,
+  "t1": 3718.743,
+  "t2": 3734.135,
+  "t3": 3749.5270000000005,
+  "posted": 1797350134.177453,
+  "valid": 1797372000.0,
+  "filled": null,
+  "passed": 0,
+  "status": "pending",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 1.0,
+  "msg": 2049,
+  "vmsg": null,
+  "win_at": 3,
+  "close_by": 1797372000.0,
+  "manage": "tp12",
+  "quick": 10.0,
+  "score": 7
+ }
+}
