@@ -10,9 +10,9 @@
   "t3": 3667.0,
   "posted": 1797315691.621904,
   "valid": 1797344488.711148,
-  "filled": null,
+  "filled": 1797316260,
   "passed": 0,
-  "status": "pending",
+  "status": "open",
   "hold": 28800,
   "kind": "relay",
   "size": 0.4,
@@ -22,6 +22,7 @@
   "close_by": 1797344488.711148,
   "manage": "claim",
   "quick": 10.0,
-  "score": 6
+  "score": 6,
+  "done_ts": 1797316200
  }
 }
