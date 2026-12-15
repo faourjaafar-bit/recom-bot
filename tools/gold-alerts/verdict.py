@@ -89,12 +89,51 @@ def update(vmsg, text):
         ga.log(f"verdict update failed: {e}")
 
 
+# QUALITY GATE (user, 2026-12-15: "bad tradings, fix the new recom channel, it's not acceptable").
+# From 12-14 00:45 to 12-15 13:00 the channel took EVERY source: 20 calls, -4.62R (JAVA -2.69, James -1.40,
+# Plan -1, MM -1, Dan -1 by hand). Gold record since 12-01 (cloud history): Mahmoud +9.87R 18/26, Gold VIP +4.56R
+# 15/18 (but Gold VIP left the relay on 12-08 by user order); JAVA/James/Star ~+0.0R each (break-even noise), Plan
+# negative. So only Mahmoud, the one proven source still relayed, posts here, one trade at a time, at most MAX_PER_DAY a day. java_recomm is unchanged (it still gets every source).
+VERDICT_TAGS = {"GOLDMAH"}
+MAX_PER_DAY = 3
+DAY_FILE = os.path.join(HERE, "cache", "verdict_day.json")
+
+
+def allowed(tag):
+    """True when this call may go to JaVaGoldtrading; logs the reason when it may not."""
+    if tag not in VERDICT_TAGS:
+        ga.log(f"verdict: {tag} not a proven source, java_recomm only")
+        return False
+    try:  # one trade at a time: no new verdict while an earlier verdict call is still pending or running
+        op = recom_track.load(recom_track.OPEN, {})
+        if any(t.get("vmsg") and t.get("status") in ("open", "pending") for t in op.values()):
+            ga.log(f"verdict: {tag} skipped, a verdict call is still open")
+            return False
+    except Exception as e:  # noqa: BLE001
+        ga.log(f"verdict open-check failed: {e}")
+    import json
+    from datetime import datetime, timezone
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    try:
+        d = json.load(open(DAY_FILE))
+    except Exception:  # noqa: BLE001
+        d = {}
+    if d.get(day, 0) >= MAX_PER_DAY:
+        ga.log(f"verdict: {tag} skipped, {MAX_PER_DAY} verdicts already today")
+        return False
+    os.makedirs(os.path.dirname(DAY_FILE), exist_ok=True)
+    json.dump({day: d.get(day, 0) + 1}, open(DAY_FILE, "w"))
+    return True
+
+
 def post(plan, rule="claim", quick=None, tag="VERDICT"):
-    """Post the clean verdict to JaVaGoldtrading. Returns the message id, or None (no channel / failure). Never raises —
-    the caller's main relay must not break if the verdict channel is down."""
+    """Post the clean verdict to JaVaGoldtrading. Returns the message id, or None (no channel / failure / gated).
+    Never raises — the caller's main relay must not break if the verdict channel is down."""
     chan = channel()
     if not chan:
         ga.log("verdict: JAVAGOLD_VERDICT_ID not set, skipping the final-verdict post (channel not configured yet)")
+        return None
+    if not allowed(tag):
         return None
     try:
         path = os.path.join(recom.OUT, "VERDICT.png")

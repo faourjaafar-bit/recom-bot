@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 STATE = os.path.join(ROOT, "state")
 CACHE = os.path.join(HERE, "cache")
-FILES = ("recom_open.json", "recom_history.json", "live_recom.json", "forward.json", "desk_log.jsonl",
+FILES = ("verdict_day.json", "recom_open.json", "recom_history.json", "live_recom.json", "forward.json", "desk_log.jsonl",
          "desk_weights.json", "desk_last.json", "exec_control_offset.json", "bybit_approvals.json", "bybit_exec_demo.json", "bybit_terms.json",
          "market_events.json", "hunter_seen.json",  # the alerts already sent, so a close is never posted twice
          # trusted-channel trials + backtest table (checked every minute by recom_track watch, 2026-11-25)
