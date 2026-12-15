@@ -1066,9 +1066,12 @@
    "sl_typo": true,
    "id": 28936,
    "ts": 1797321603.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 2,
+   "r": 0.56,
+   "pips": 0
   }
  ],
  "last_id": 28941,
