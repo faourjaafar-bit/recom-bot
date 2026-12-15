@@ -74,10 +74,13 @@
    "t1": 3718.743,
    "id": 4744,
    "ts": 1797350085.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 1.51,
+   "pips": 232
   }
  ],
  "last_id": 4745,
