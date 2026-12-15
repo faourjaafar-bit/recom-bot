@@ -183,7 +183,12 @@ def live_bars(sym):
             if b and time.time() - b[-1]["ts"] < 10 * 60:
                 return b
     except Exception as e:
-        ga.log(f"recom live_bars {sym} failed, using Yahoo: {e}")
+        ga.log(f"recom live_bars {sym} failed: {e}")
+    if sym in TV_TRACK:
+        # NO Yahoo for gold/oil (2026-12-15): Yahoo is FUTURES, not the spot we trade. A TradingView timeout at 02:49
+        # fell back to it and booked a FALSE stop on Dan's BUY 3655 (SL 3638) while spot's low was 3652.4; the trade
+        # really hit TP1 03:18 and TP2 05:48. Skip this minute instead; the next run re-reads 600 spot bars.
+        return []
     return zp.yahoo_bars(sym, "5d", "1m")
 
 
