@@ -11,7 +11,7 @@
   "posted": 1797415419.092683,
   "valid": 1797444216.224885,
   "filled": 1797415419.092683,
-  "passed": 0,
+  "passed": 1,
   "status": "open",
   "hold": 28800,
   "kind": "relay",
@@ -22,6 +22,8 @@
   "close_by": 1797444216.224885,
   "manage": "claim",
   "quick": 10.0,
-  "score": 5
+  "score": 5,
+  "done_ts": 1797416100,
+  "pass_ts": 1797416160
  }
 }
