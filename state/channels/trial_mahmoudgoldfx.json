@@ -1262,10 +1262,13 @@
    "t3": 3654.0,
    "id": 4278,
    "ts": 1797410220.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "break",
-   "relayed": true
+   "relayed": true,
+   "passed": 3,
+   "r": 1.5,
+   "pips": 180
   }
  ],
  "last_id": 4311,
