@@ -273,12 +273,15 @@
    "t2": 3664.0,
    "id": 33541,
    "ts": 1797406594.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 2,
+   "r": 1.93,
+   "pips": 225
   }
  ],
- "last_id": 33552,
+ "last_id": 33553,
  "verdict": null
 }
