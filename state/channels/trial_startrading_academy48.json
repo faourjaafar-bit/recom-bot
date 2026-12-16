@@ -824,10 +824,13 @@
    "t3": 3659.0,
    "id": 5534,
    "ts": 1797429962.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "break",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 0.13,
+   "pips": 0
   }
  ],
  "last_id": 5534,
