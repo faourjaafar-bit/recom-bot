@@ -1138,9 +1138,12 @@
    "t3": 3613.0,
    "id": 28965,
    "ts": 1797435362.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 2,
+   "r": 1.0,
+   "pips": 0
   },
   {
    "side": "buy",
@@ -1188,6 +1191,6 @@
    "candle": "lean"
   }
  ],
- "last_id": 28981,
+ "last_id": 28982,
  "verdict": "PASS"
 }
