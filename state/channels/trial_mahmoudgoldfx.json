@@ -1285,12 +1285,15 @@
    "t3": 3645.0,
    "id": 4321,
    "ts": 1797415399.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 2,
+   "r": 0.05,
+   "pips": 0
   }
  ],
- "last_id": 4373,
+ "last_id": 4374,
  "verdict": "PASS"
 }
