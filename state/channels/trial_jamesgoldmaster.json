@@ -560,10 +560,13 @@
    "t2": 3662.0,
    "id": 44285,
    "ts": 1797500218.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -100
   },
   {
    "side": "sell",
