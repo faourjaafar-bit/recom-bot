@@ -1,7 +1,14 @@
 {
- "open": null,
+ "open": {
+  "ts": 1797506100,
+  "side": 1,
+  "entry": 3674.47,
+  "stop": 3666.47,
+  "tgt": 3698.47,
+  "level": 3674.39
+ },
  "done": [],
  "ended": false,
- "seen": 0,
+ "seen": 1797506100,
  "missed": 0
 }
