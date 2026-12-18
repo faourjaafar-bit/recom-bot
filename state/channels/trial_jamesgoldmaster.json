@@ -606,8 +606,26 @@
    "flip_done": true,
    "candle": "against",
    "relayed": true
+  },
+  {
+   "side": "sell",
+   "entry": 3659.0,
+   "stop": 3669.0,
+   "order": "now",
+   "tps": [
+    3649.0,
+    3639.0
+   ],
+   "t1": 3649.0,
+   "t2": 3639.0,
+   "id": 44327,
+   "ts": 1797597435.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "flat",
+   "relayed": true
   }
  ],
- "last_id": 44325,
+ "last_id": 44327,
  "verdict": null
 }
