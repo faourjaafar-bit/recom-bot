@@ -1,1 +1,28 @@
-{}
+{
+ "GOLDJAMES|3648.0|12180922": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "buy",
+  "entry": 3648.0,
+  "stop": 3638.0,
+  "t1": 3658.0,
+  "t2": 3668.0,
+  "t3": 3678.0,
+  "posted": 1797585737.261782,
+  "valid": 1797614535.2835228,
+  "filled": 1797585737.261782,
+  "passed": 0,
+  "status": "open",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 1.0,
+  "msg": 2327,
+  "vmsg": null,
+  "win_at": 3,
+  "close_by": 1797614535.2835228,
+  "manage": "claim",
+  "quick": 3.0,
+  "quick_all": true,
+  "score": 6
+ }
+}
