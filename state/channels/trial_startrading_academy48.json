@@ -920,10 +920,13 @@
    "t3": 3638.0,
    "id": 5610,
    "ts": 1797588074.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.07,
+   "pips": 0
   }
  ],
  "last_id": 5619,
