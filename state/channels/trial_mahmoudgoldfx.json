@@ -1446,10 +1446,13 @@
    "t3": 3635.0,
    "id": 4561,
    "ts": 1797612168.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -130
   }
  ],
  "last_id": 4576,
