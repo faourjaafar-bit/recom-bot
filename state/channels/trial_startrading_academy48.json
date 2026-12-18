@@ -872,10 +872,13 @@
    "t3": 3691.0,
    "id": 5587,
    "ts": 1797561649.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 0.08,
+   "pips": 0
   },
   {
    "side": "sell",
