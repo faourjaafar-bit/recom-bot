@@ -11,7 +11,7 @@
   "posted": 1797588115.137269,
   "valid": 1797616913.6094413,
   "filled": 1797588115.137269,
-  "passed": 0,
+  "passed": 1,
   "status": "open",
   "hold": 28800,
   "kind": "relay",
@@ -22,6 +22,8 @@
   "close_by": 1797616913.6094413,
   "manage": "tp12",
   "quick": 10.0,
-  "score": 5
+  "score": 5,
+  "done_ts": 1797588060,
+  "pass_ts": 1797588120
  }
 }
