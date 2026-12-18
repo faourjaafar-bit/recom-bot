@@ -896,10 +896,13 @@
    "t3": 3658.0,
    "id": 5593,
    "ts": 1797570636.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.1,
+   "pips": 0
   }
  ],
  "last_id": 5594,
