@@ -1285,8 +1285,29 @@
    "status": "new",
    "flip_done": true,
    "candle": "against"
+  },
+  {
+   "side": "buy",
+   "entry": 3680.0,
+   "stop": 3669.0,
+   "order": "now",
+   "tps": [
+    3686.0,
+    3690.0,
+    3695.0,
+    3700.0,
+    3706.0
+   ],
+   "t1": 3686.0,
+   "t2": 3695.0,
+   "t3": 3706.0,
+   "id": 29008,
+   "ts": 1797561468.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "against"
   }
  ],
- "last_id": 29007,
+ "last_id": 29008,
  "verdict": "PASS"
 }
