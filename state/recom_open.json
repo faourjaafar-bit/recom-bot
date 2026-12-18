@@ -21,7 +21,8 @@
   "win_at": 3,
   "close_by": 1797631200.0,
   "manage": "claim",
-  "quick": 10.0
+  "quick": 10.0,
+  "done_ts": 1797556440
  },
  "GOLDJAVA|3698.0|12180115": {
   "sym": "GC=F",
@@ -45,6 +46,8 @@
   "win_at": 3,
   "close_by": 1797599724.2858036,
   "manage": "claim",
-  "quick": 10.0
+  "quick": 10.0,
+  "tick": 1797556550.231033,
+  "tick_r": 0.15555555555557987
  }
 }
