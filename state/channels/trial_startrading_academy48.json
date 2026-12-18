@@ -876,8 +876,29 @@
    "flip_done": true,
    "candle": "against",
    "relayed": false
+  },
+  {
+   "side": "sell",
+   "entry": 3673.0,
+   "stop": 3683.0,
+   "tps": [
+    3670.0,
+    3667.0,
+    3664.0,
+    3661.0,
+    3658.0
+   ],
+   "t1": 3670.0,
+   "t2": 3664.0,
+   "t3": 3658.0,
+   "id": 5593,
+   "ts": 1797570636.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "flat",
+   "relayed": true
   }
  ],
- "last_id": 5592,
+ "last_id": 5593,
  "verdict": "FAIL"
 }
