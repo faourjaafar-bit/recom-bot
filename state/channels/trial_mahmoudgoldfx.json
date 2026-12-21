@@ -1490,10 +1490,13 @@
    "t1": 3657.0,
    "id": 4622,
    "ts": 1797837608.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -100
   },
   {
    "side": "buy",
@@ -1583,10 +1586,13 @@
    "t3": 3660.0,
    "id": 4674,
    "ts": 1797856046.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 0,
+   "r": -1.0,
+   "pips": -40
   }
  ],
  "last_id": 4674,
