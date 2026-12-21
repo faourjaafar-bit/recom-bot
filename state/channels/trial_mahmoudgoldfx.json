@@ -1632,12 +1632,15 @@
    "t1": 3634.0,
    "id": 4696,
    "ts": 1797859121.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "against",
-   "relayed": false
+   "relayed": false,
+   "passed": 1,
+   "r": 12.0,
+   "pips": 120
   }
  ],
- "last_id": 4705,
+ "last_id": 4706,
  "verdict": "PASS"
 }
