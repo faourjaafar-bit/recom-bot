@@ -54,5 +54,30 @@
   "done_ts": 1797837600,
   "tick": 1797837706.697868,
   "tick_r": 0.2329999999999927
+ },
+ "GOLDMAH|3648.0|12210727": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "buy",
+  "entry": 3648.0,
+  "stop": 3640.0,
+  "t1": 3652.0,
+  "t2": 3660.0,
+  "t3": 3664.0,
+  "posted": 1797838074.15252,
+  "valid": 1797866872.2235725,
+  "filled": 1797838074.15252,
+  "passed": 0,
+  "status": "open",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 1.0,
+  "msg": 2447,
+  "vmsg": null,
+  "win_at": 3,
+  "close_by": 1797866872.2235725,
+  "manage": "claim",
+  "quick": 10.0,
+  "score": 5
  }
 }
