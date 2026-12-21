@@ -1402,9 +1402,12 @@
    "t3": 3647.0,
    "id": 29044,
    "ts": 1797828813.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 3,
+   "r": 1.28,
+   "pips": 250
   }
  ],
  "last_id": 29050,
