@@ -1,32 +1,4 @@
 {
- "GOLDXS|3627.55|12211650": {
-  "sym": "GC=F",
-  "gold": true,
-  "side": "buy",
-  "entry": 3627.55,
-  "stop": 3607.436,
-  "t1": 3657.946,
-  "t2": 3678.0649999999996,
-  "t3": 3698.1839999999993,
-  "posted": 1797871825.466887,
-  "valid": 1797890400.0,
-  "filled": 1797871825.466887,
-  "passed": 0,
-  "status": "open",
-  "hold": 28800,
-  "kind": "relay",
-  "size": 1.0,
-  "msg": 2600,
-  "vmsg": null,
-  "win_at": 3,
-  "close_by": 1797890400.0,
-  "manage": "tp12",
-  "quick": 10.0,
-  "score": 7,
-  "done_ts": 1797879600,
-  "tick": 1797879684.898348,
-  "tick_r": -0.51829571442777
- },
  "GOLDPLAN|3610|1797886828": {
   "sym": "GC=F",
   "gold": true,
@@ -49,6 +21,7 @@
   "win_at": 3,
   "close_by": 1797976800.0,
   "manage": "claim",
-  "quick": 10.0
+  "quick": 10.0,
+  "done_ts": 1797887340
  }
 }
