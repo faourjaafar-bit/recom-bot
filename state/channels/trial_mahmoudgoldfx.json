@@ -1566,8 +1566,29 @@
    "passed": 0,
    "r": -1.0,
    "pips": -20
+  },
+  {
+   "side": "buy",
+   "entry": 3641.0,
+   "stop": 3637.0,
+   "order": "now",
+   "tps": [
+    3646.0,
+    3652.0,
+    3656.0,
+    3660.0
+   ],
+   "t1": 3646.0,
+   "t2": 3656.0,
+   "t3": 3660.0,
+   "id": 4674,
+   "ts": 1797856046.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "flat",
+   "relayed": true
   }
  ],
- "last_id": 4673,
+ "last_id": 4674,
  "verdict": "PASS"
 }
