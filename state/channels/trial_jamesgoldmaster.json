@@ -644,10 +644,13 @@
    "t2": 3622.0,
    "id": 44376,
    "ts": 1797858321.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 2,
+   "r": 1.5,
+   "pips": 200
   }
  ],
  "last_id": 44390,
