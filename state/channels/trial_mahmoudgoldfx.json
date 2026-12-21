@@ -1535,10 +1535,13 @@
    "t3": 3660.0,
    "id": 4640,
    "ts": 1797850078.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.42,
+   "pips": 0
   }
  ],
  "last_id": 4659,
