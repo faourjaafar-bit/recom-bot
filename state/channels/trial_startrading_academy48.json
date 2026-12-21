@@ -975,8 +975,29 @@
    "passed": 0,
    "r": -1.0,
    "pips": -120
+  },
+  {
+   "side": "buy",
+   "entry": 3644.0,
+   "stop": 3631.0,
+   "tps": [
+    3648.0,
+    3652.0,
+    3656.0,
+    3660.0,
+    3664.0
+   ],
+   "t1": 3648.0,
+   "t2": 3656.0,
+   "t3": 3664.0,
+   "id": 5653,
+   "ts": 1797840894.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "flat",
+   "relayed": false
   }
  ],
- "last_id": 5652,
+ "last_id": 5653,
  "verdict": "FAIL"
 }
