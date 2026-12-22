@@ -1498,9 +1498,12 @@
    "t3": 3592.0,
    "id": 29081,
    "ts": 1797951461.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 3,
+   "r": 1.12,
+   "pips": 260
   }
  ],
  "last_id": 29087,
