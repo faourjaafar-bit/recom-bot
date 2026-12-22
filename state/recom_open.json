@@ -10,9 +10,9 @@
   "t3": 3548.9228093465185,
   "posted": 1797886828.651671,
   "valid": 1797976800.0,
-  "filled": null,
+  "filled": 1797901200,
   "passed": 0,
-  "status": "pending",
+  "status": "open",
   "hold": null,
   "kind": "plan",
   "size": 1.0,
@@ -22,7 +22,7 @@
   "close_by": 1797976800.0,
   "manage": "claim",
   "quick": 10.0,
-  "done_ts": 1797900360
+  "done_ts": 1797901140
  },
  "GOLDJAVA|3617.0|12220045": {
   "sym": "GC=F",
@@ -36,7 +36,7 @@
   "posted": 1797900319.319995,
   "valid": 1797943517.9893253,
   "filled": 1797900319.319995,
-  "passed": 0,
+  "passed": 1,
   "status": "open",
   "hold": 43200,
   "kind": "java",
@@ -47,8 +47,9 @@
   "close_by": 1797943517.9893253,
   "manage": "claim",
   "quick": 10.0,
-  "done_ts": 1797900360,
+  "done_ts": 1797901140,
   "tick": 1797900478.581071,
-  "tick_r": 0.08985507246375112
+  "tick_r": 0.08985507246375112,
+  "pass_ts": 1797901200
  }
 }
