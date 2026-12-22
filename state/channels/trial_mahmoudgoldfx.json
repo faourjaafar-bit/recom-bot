@@ -1702,10 +1702,13 @@
    "t3": 3570.0,
    "id": 4809,
    "ts": 1797927645.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.12,
+   "pips": 0
   },
   {
    "side": "buy",
@@ -1752,6 +1755,6 @@
    "relayed": true
   }
  ],
- "last_id": 4852,
+ "last_id": 4854,
  "verdict": "PASS"
 }
