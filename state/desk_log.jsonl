@@ -185,3 +185,4 @@
 {"key": "GOLDSTAR|3624.0|12211406", "side": "buy", "votes": {"hunter": 0, "scout": -1.0, "flows": 0.5, "news": 0}, "t": 1797861968.7778811}
 {"key": "GOLDMAH|3627.0|12211636", "side": "sell", "votes": {"hunter": 0, "scout": 0.0, "flows": 0.0, "news": -1}, "t": 1797871009.2830591}
 {"key": "GOLDXS|3627.55|12211650", "side": "buy", "votes": {"hunter": 0, "scout": -0.5, "flows": 0.0, "news": -1}, "t": 1797871825.4672587}
+{"key": "GOLDMM|3605.5|12220553", "side": "sell", "votes": {"hunter": 0, "scout": 0.0, "flows": 0.0, "news": -1}, "t": 1797918796.1244612}

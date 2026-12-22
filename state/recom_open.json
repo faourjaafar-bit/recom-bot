@@ -25,5 +25,30 @@
   "done_ts": 1797916380,
   "tick": 1797916464.288508,
   "tick_r": 0.3843962088447312
+ },
+ "GOLDMM|3605.5|12220553": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3605.5,
+  "stop": 3613.0,
+  "t1": 3599.0,
+  "t2": 3583.0,
+  "t3": 3575.5,
+  "posted": 1797918796.124076,
+  "valid": 1797947594.9539816,
+  "filled": null,
+  "passed": 0,
+  "status": "pending",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 0.4,
+  "msg": 2634,
+  "vmsg": null,
+  "win_at": 3,
+  "close_by": 1797947594.9539816,
+  "manage": "claim",
+  "quick": 10.0,
+  "score": 7
  }
 }
