@@ -1570,9 +1570,12 @@
    "t3": 3600.0,
    "id": 29107,
    "ts": 1798036107.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 2,
+   "r": 0.67,
+   "pips": 0
   }
  ],
  "last_id": 29111,
