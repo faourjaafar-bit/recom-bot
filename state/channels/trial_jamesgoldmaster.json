@@ -690,8 +690,26 @@
    "flip_done": true,
    "candle": "lean",
    "relayed": true
+  },
+  {
+   "side": "sell",
+   "entry": 3604.0,
+   "stop": 3614.0,
+   "order": "now",
+   "tps": [
+    3594.0,
+    3584.0
+   ],
+   "t1": 3594.0,
+   "t2": 3584.0,
+   "id": 44437,
+   "ts": 1798028003.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "against",
+   "relayed": true
   }
  ],
- "last_id": 44435,
+ "last_id": 44437,
  "verdict": "PASS"
 }
