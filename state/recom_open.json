@@ -1,1 +1,26 @@
-{}
+{
+ "GOLDJAVA|3591.0|12230545": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3591.0,
+  "stop": 3596.1,
+  "t1": 3585.9,
+  "t2": 3580.8,
+  "t3": 3575.7,
+  "posted": 1798004724.48506,
+  "valid": 1798047923.069134,
+  "filled": 1798004724.48506,
+  "passed": 0,
+  "status": "open",
+  "hold": 43200,
+  "kind": "java",
+  "size": 1.0,
+  "msg": 2720,
+  "vmsg": null,
+  "win_at": 3,
+  "close_by": 1798047923.069134,
+  "manage": "claim",
+  "quick": 10.0
+ }
+}
