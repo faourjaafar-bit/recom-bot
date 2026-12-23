@@ -25,35 +25,6 @@
   "score": 6,
   "tick": 1798013805.585306,
   "tick_r": -0.2892857142857273,
-  "done_ts": 1798013760
- },
- "GOLDJAMES|3608.0|12230816": {
-  "sym": "GC=F",
-  "gold": true,
-  "side": "sell",
-  "entry": 3608.0,
-  "stop": 3618.0,
-  "t1": 3598.0,
-  "t2": 3588.0,
-  "t3": 3578.0,
-  "posted": 1798013813.935952,
-  "valid": 1798042611.930256,
-  "filled": 1798013813.935952,
-  "passed": 0,
-  "status": "open",
-  "hold": 28800,
-  "kind": "relay",
-  "size": 1.0,
-  "msg": 2739,
-  "vmsg": null,
-  "win_at": 3,
-  "close_by": 1798042611.930256,
-  "manage": "claim",
-  "quick": 3.0,
-  "quick_all": true,
-  "score": 5,
-  "done_ts": 1798013760,
-  "tick": 1798013865.587106,
-  "tick_r": 0.06149999999997817
+  "done_ts": 1798014000
  }
 }
