@@ -1886,10 +1886,13 @@
    "t1": 3591.0,
    "id": 4976,
    "ts": 1798032113.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "flat",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 1.0,
+   "pips": 100
   },
   {
    "side": "sell",
