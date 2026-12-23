@@ -1522,9 +1522,12 @@
    "t3": 3585.0,
    "id": 29091,
    "ts": 1797992430.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 1,
+   "r": 0.18,
+   "pips": 0
   }
  ],
  "last_id": 29091,
