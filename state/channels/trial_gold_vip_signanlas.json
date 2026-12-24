@@ -1642,9 +1642,12 @@
    "t3": 3634.0,
    "id": 29125,
    "ts": 1798100744.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
-   "candle": "lean"
+   "candle": "lean",
+   "passed": 3,
+   "r": 1.33,
+   "pips": 240
   },
   {
    "side": "buy",
