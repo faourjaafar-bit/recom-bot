@@ -1594,9 +1594,12 @@
    "t3": 3606.0,
    "id": 29119,
    "ts": 1798079654.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 1,
+   "r": 0.33,
+   "pips": 0
   }
  ],
  "last_id": 29119,
