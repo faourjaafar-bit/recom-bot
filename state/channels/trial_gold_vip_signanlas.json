@@ -1600,8 +1600,29 @@
    "passed": 1,
    "r": 0.33,
    "pips": 0
+  },
+  {
+   "side": "sell",
+   "entry": 3640.5,
+   "stop": 3652.0,
+   "order": "now",
+   "tps": [
+    3635.0,
+    3631.0,
+    3626.0,
+    3621.0,
+    3616.0
+   ],
+   "t1": 3635.0,
+   "t2": 3626.0,
+   "t3": 3616.0,
+   "id": 29122,
+   "ts": 1798086076.0,
+   "status": "new",
+   "flip_done": true,
+   "candle": "against"
   }
  ],
- "last_id": 29121,
+ "last_id": 29122,
  "verdict": "PASS"
 }
