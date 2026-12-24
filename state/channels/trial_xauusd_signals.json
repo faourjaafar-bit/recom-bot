@@ -119,10 +119,13 @@
    "t1": 3633.793,
    "id": 4788,
    "ts": 1798049098.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "break",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 1.57,
+   "pips": 264
   }
  ],
  "last_id": 4788,
