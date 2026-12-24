@@ -1,1 +1,27 @@
-{}
+{
+ "GOLDMM|3650.0|12241058": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3650.0,
+  "stop": 3657.5,
+  "t1": 3643.5,
+  "t2": 3627.5,
+  "t3": 3620.0,
+  "posted": 1798109919.299756,
+  "valid": 1798138717.1573849,
+  "filled": null,
+  "passed": 0,
+  "status": "pending",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 0.4,
+  "msg": 2897,
+  "vmsg": null,
+  "win_at": 3,
+  "close_by": 1798138717.1573849,
+  "manage": "claim",
+  "quick": 10.0,
+  "score": 7
+ }
+}
