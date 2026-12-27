@@ -369,7 +369,7 @@
    "t2": 3627.5,
    "id": 33747,
    "ts": 1798109846.0,
-   "status": "new",
+   "status": "not filled",
    "flip_done": true,
    "candle": "break",
    "relayed": true
