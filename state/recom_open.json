@@ -23,6 +23,9 @@
   "manage": "claim",
   "quick": 3.0,
   "quick_all": true,
-  "score": 6
+  "score": 6,
+  "done_ts": 1798462440,
+  "tick": 1798462538.970827,
+  "tick_r": -0.42199999999998
  }
 }
