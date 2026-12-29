@@ -1996,10 +1996,13 @@
    "t3": 3610.0,
    "id": 5162,
    "ts": 1798548323.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
    "candle": "against",
-   "relayed": true
+   "relayed": true,
+   "passed": 1,
+   "r": 0.17,
+   "pips": 0
   }
  ],
  "last_id": 5175,
