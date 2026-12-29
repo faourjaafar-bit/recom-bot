@@ -1959,8 +1959,29 @@
    "passed": 0,
    "r": -1.0,
    "pips": -50
+  },
+  {
+   "side": "sell",
+   "entry": 3610.0,
+   "stop": 3616.0,
+   "order": "now",
+   "tps": [
+    3605.0,
+    3600.0
+   ],
+   "t1": 3605.0,
+   "t2": 3600.0,
+   "id": 5129,
+   "ts": 1798540286.0,
+   "status": "win",
+   "flip_done": true,
+   "candle": "break",
+   "relayed": false,
+   "passed": 2,
+   "r": 1.25,
+   "pips": 100
   }
  ],
- "last_id": 5125,
+ "last_id": 5131,
  "verdict": "PASS"
 }
