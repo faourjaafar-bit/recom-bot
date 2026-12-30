@@ -1,1 +1,27 @@
-{}
+{
+ "GOLDMAH|3525.0|12301856": {
+  "sym": "GC=F",
+  "gold": true,
+  "side": "sell",
+  "entry": 3525.0,
+  "stop": 3533.0,
+  "t1": 3517.0,
+  "t2": 3505.0,
+  "t3": 3497.0,
+  "posted": 1798657019.7317,
+  "valid": 1798668000.0,
+  "filled": 1798657019.7317,
+  "passed": 0,
+  "status": "open",
+  "hold": 28800,
+  "kind": "relay",
+  "size": 0.4,
+  "msg": 3070,
+  "vmsg": 70,
+  "win_at": 3,
+  "close_by": 1798668000.0,
+  "manage": "claim",
+  "quick": 10.0,
+  "score": 6
+ }
+}
