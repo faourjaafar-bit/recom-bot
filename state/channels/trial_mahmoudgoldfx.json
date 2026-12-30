@@ -2063,10 +2063,13 @@
    "t3": 3540.0,
    "id": 5219,
    "ts": 1798621724.0,
-   "status": "new",
+   "status": "win",
    "flip_done": true,
    "candle": "break",
-   "relayed": true
+   "relayed": true,
+   "passed": 3,
+   "r": 1.43,
+   "pips": 150
   },
   {
    "side": "sell",
@@ -2087,6 +2090,6 @@
    "relayed": false
   }
  ],
- "last_id": 5270,
+ "last_id": 5271,
  "verdict": "PASS"
 }
