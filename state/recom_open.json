@@ -23,7 +23,7 @@
   "manage": "claim",
   "quick": 10.0,
   "score": 7,
-  "done_ts": 1798622340
+  "done_ts": 1798624860
  },
  "GOLDJAMES|3549.0|12301002": {
   "sym": "GC=F",
@@ -49,6 +49,8 @@
   "manage": "claim",
   "quick": 3.0,
   "quick_all": true,
-  "score": 5
+  "score": 5,
+  "tick": 1798624959.525549,
+  "tick_r": 0.09699999999997999
  }
 }
