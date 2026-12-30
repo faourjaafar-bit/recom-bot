@@ -2003,8 +2003,29 @@
    "passed": 1,
    "r": 0.17,
    "pips": 0
+  },
+  {
+   "side": "sell",
+   "entry": 3570.0,
+   "stop": 3576.0,
+   "order": "now",
+   "tps": [
+    3566.0,
+    3560.0
+   ],
+   "t1": 3566.0,
+   "t2": 3560.0,
+   "id": 5185,
+   "ts": 1798616093.0,
+   "status": "win",
+   "flip_done": true,
+   "candle": "break",
+   "relayed": false,
+   "passed": 2,
+   "r": 1.17,
+   "pips": 100
   }
  ],
- "last_id": 5184,
+ "last_id": 5188,
  "verdict": "PASS"
 }
