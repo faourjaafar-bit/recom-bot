@@ -22,7 +22,8 @@
   "close_by": 1798646996.607658,
   "manage": "claim",
   "quick": 10.0,
-  "score": 7
+  "score": 7,
+  "done_ts": 1798621920
  },
  "GOLDMAH|3555.0|12300909": {
   "sym": "GC=F",
@@ -47,6 +48,9 @@
   "close_by": 1798650563.1127572,
   "manage": "claim",
   "quick": 10.0,
-  "score": 5
+  "score": 5,
+  "done_ts": 1798621920,
+  "tick": 1798621989.974393,
+  "tick_r": 0.0607142857143117
  }
 }
