@@ -1930,9 +1930,12 @@
    "t3": 3600.0,
    "id": 29247,
    "ts": 1798728364.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 1,
+   "r": 0.17,
+   "pips": 0
   }
  ],
  "last_id": 29247,
