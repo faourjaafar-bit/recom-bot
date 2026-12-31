@@ -1882,9 +1882,12 @@
    "t3": 3544.0,
    "id": 29233,
    "ts": 1798685733.0,
-   "status": "new",
+   "status": "loss",
    "flip_done": true,
-   "candle": "against"
+   "candle": "against",
+   "passed": 0,
+   "r": -1.0,
+   "pips": -85
   }
  ],
  "last_id": 29233,
