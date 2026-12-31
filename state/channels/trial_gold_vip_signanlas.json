@@ -1906,9 +1906,12 @@
    "t3": 3551.0,
    "id": 29235,
    "ts": 1798689067.0,
-   "status": "new",
+   "status": "be",
    "flip_done": true,
-   "candle": "flat"
+   "candle": "flat",
+   "passed": 1,
+   "r": 0.19,
+   "pips": 0
   }
  ],
  "last_id": 29235,
